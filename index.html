@@ -166,6 +166,7 @@ label.chk{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--m
 .grp{background:rgba(255,255,255,.92);color:var(--ink);border-radius:16px;padding:12px 14px}
 .grp b{display:block;font-size:13px;color:var(--accent);margin-bottom:6px}
 .grp div{font-size:13.5px;line-height:1.9}
+.shapes-pop[hidden]{display:none}
 .shapes-pop{position:absolute;z-index:35;background:#fff;border-radius:14px;box-shadow:0 12px 30px rgba(31,39,51,.18);padding:6px;display:flex;gap:4px}
 .shapes-pop button{width:38px;height:38px;border-radius:10px;display:grid;place-items:center}
 .shapes-pop button.active{background:var(--accent-soft);color:var(--accent)}
@@ -190,15 +191,15 @@ body.focus #stage{inset:12px}
   .brand{padding-inline-end:0}
   .hbtn{padding:7px 10px;font-size:12px;flex:none}
   .pager span{min-width:42px;font-size:11px}
-  #stage{inset:62px 8px 150px}
-  .rail{top:auto;left:8px;right:8px;bottom:78px;width:auto;flex-direction:row;align-items:center;
-    overflow-x:auto;scrollbar-width:none;padding:6px 8px;gap:4px;border-radius:16px}
+  #stage{inset:62px 8px 190px}
+  .rail{top:auto;left:8px;right:8px;bottom:78px;width:auto;flex-direction:row;align-items:center;flex-wrap:wrap;
+    justify-content:center;overflow:visible;padding:6px 8px;gap:4px;border-radius:16px}
   .rail::-webkit-scrollbar{display:none}
-  .rail .sep{width:1px;height:26px;margin:0 3px;flex:none}
-  .tool{width:45px;height:45px;flex:none}
+  .rail .sep{display:none}
+  .tool{width:41px;height:41px;flex:none}
   .tool .tip{display:none}
-  .palette{display:flex;align-items:center;gap:4px;border-top:0;border-right:1px solid var(--line);
-    padding:0 8px 0 0;margin:0;flex:none}
+  .palette{display:flex;align-items:center;gap:4px;border-top:1px solid var(--line);border-right:0;
+    padding:6px 0 0;margin:2px 0 0;flex:1 0 100%;justify-content:center}
   #swatches{display:flex;gap:4px}
   .sw{width:23px;height:23px;flex:none}
   .sizes{display:flex;gap:2px;padding:0;width:auto;border:0;flex:none;grid-template-columns:none}
@@ -211,9 +212,9 @@ body.focus #stage{inset:12px}
   .dock-title{display:none}
   #dock .spacer{display:none}
   #dock>div:last-child{display:none}
-  .panel{left:50%!important;transform:translateX(-50%);bottom:150px;width:min(92vw,340px)}
-  #fab{bottom:152px;width:44px;height:44px}
-  body.focus #fab{bottom:12px}
+  .panel{left:50%!important;transform:translateX(-50%);bottom:196px;width:min(92vw,340px)}
+  #fab{top:68px;bottom:auto;left:8px;width:42px;height:42px}
+  body.focus #fab{top:68px;bottom:auto}
 }
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
