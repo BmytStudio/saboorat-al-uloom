@@ -511,6 +511,10 @@ body.focus #viewport{border-radius:0;box-shadow:none}
 <div class="panel" id="noisePanel" hidden style="left:520px">
   <h4>ضوضاء الصف <button class="x" data-close>✕</button></h4>
   <div class="meter"><i id="meterFill"></i></div>
+  <div id="calWrap" hidden style="margin:8px 0">
+    <div class="meter"><i id="calFill" style="background:var(--accent)"></i></div>
+    <div id="calMsg" style="font-size:12px;color:var(--muted);text-align:center"></div>
+  </div>
   <div class="row" style="justify-content:space-between;font-size:12px;color:var(--muted)">
     <span id="lvlTxt">الميكروفون متوقف</span><span id="lvlNum" style="direction:ltr">—</span>
   </div>
@@ -1570,65 +1574,124 @@ $('#tMin').oninput=()=>setMinutes(+$('#tMin').value||0);
 $$('.presets button').forEach(b=> b.onclick=()=> setMinutes(+b.dataset.min));
 
 /* ---------- noise ---------- */
-$('#noiseCard').onclick=()=>togglePanel('#noisePanel');
+const NOISE_DEFAULTS={on:false, ctx:null, an:null, buf:null, time:null, base:null, sens:50, raf:0, gain:1, lastDb:-90, lastPeaks:0};
+Object.assign(S.noise, NOISE_DEFAULTS);
+try{ const b=JSON.parse(localStorage.getItem('sci-noise-base')||'null'); if(b&&typeof b.db==='number') S.noise.base=b; }catch(_){}
+
+$('#noiseCard').onclick=()=>{ togglePanel('#noisePanel'); paintCalState(); };
+
 async function micOn(){
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    toast('هذا المتصفح لا يدعم الميكروفون'); return;
+  }
   try{
-    const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
-    const ac=new (window.AudioContext||window.webkitAudioContext)();
-    const an=ac.createAnalyser(); an.fftSize=2048; an.smoothingTimeConstant=0.55;
-    ac.createMediaStreamSource(stream).connect(an);
-    S.noise={...S.noise, on:true, ctx:ac, an, buf:new Uint8Array(an.frequencyBinCount), time:new Float32Array(an.fftSize)};
+    const stream=await navigator.mediaDevices.getUserMedia({audio:{
+      echoCancellation:false, noiseSuppression:false, autoGainControl:true
+    }});
+    const AC=window.AudioContext||window.webkitAudioContext;
+    const ac=new AC();
+    if(ac.state==='suspended') await ac.resume();
+    const src=ac.createMediaStreamSource(stream);
+    const an=ac.createAnalyser(); an.fftSize=2048; an.smoothingTimeConstant=0.35;
+    // مضخّم برمجي: يرفع الصوت المنخفض على الجوال
+    const g=ac.createGain(); g.gain.value=3.2;
+    src.connect(g); g.connect(an);
+    S.noise={...S.noise, on:true, ctx:ac, an, buf:new Uint8Array(an.frequencyBinCount), time:new Float32Array(an.fftSize), stream};
     $('#micBtn').textContent='إيقاف الميكروفون'; $('#calBtn').disabled=false; $('#noiseCard').classList.add('on');
+    if(ac.state!=='running') toast('الميكروفون جاهز لكن الصوت موقوف — اضغط مرة أخرى');
     loopNoise();
   }catch(err){
     console.error(err);
-    toast(window.isSecureContext ? 'تعذّر تشغيل الميكروفون — اسمح للموقع بالميكروفون' : 'الميكروفون يحتاج رابط https — افتح النسخة المنشورة');
+    const msg = !window.isSecureContext ? 'الميكروفون يحتاج رابط https — افتح النسخة المنشورة'
+      : (err && err.name==='NotAllowedError') ? 'اسمح للموقع بالميكروفون من إعدادات المتصفح'
+      : 'تعذّر تشغيل الميكروفون';
+    toast(msg);
   }
 }
 function micOff(){
-  if(S.noise.ctx){ S.noise.ctx.close(); }
+  try{ if(S.noise.stream) S.noise.stream.getTracks().forEach(t=>t.stop()); }catch(_){}
+  try{ if(S.noise.ctx) S.noise.ctx.close(); }catch(_){}
   cancelAnimationFrame(S.noise.raf);
   S.noise.on=false; $('#micBtn').textContent='تشغيل الميكروفون'; $('#noiseVal').textContent='متوقف'; $('#noiseCard').classList.remove('on');
   ['#dotG','#dotY','#dotR'].forEach(s=>{$(s).className='dot';}); $('#dotG').classList.add('g');
-  $('#meterFill').style.width='0';
+  $('#meterFill').style.width='0'; $('#lvlTxt').textContent='الميكروفون متوقف'; $('#lvlNum').textContent='—';
 }
 $('#micBtn').onclick=()=> S.noise.on? micOff() : micOn();
-$('#sens').oninput=e=> S.noise.sens=+e.target.value;
+$('#sens').oninput=e=>{ S.noise.sens=+e.target.value; paintCalState(); };
 
-let calUntil=0, calAcc=[];
-$('#calBtn').onclick=()=>{ calUntil=performance.now()+3000; calAcc=[]; toast('تكلّم بصوتك العادي…'); };
+/* ---- معايرة: ٣ ثوانٍ + نتيجة واضحة ---- */
+let cal={run:false,start:0,samples:[],timer:0};
+function paintCalState(){
+  const el=$('#calMsg'); if(!el) return;
+  el.textContent = S.noise.base ? ('معايَر على صوتك: '+Math.round(S.noise.base.db)+' dB') : 'لم تُجرَ معايرة بعد';
+}
+function startCal(){
+  if(!S.noise.on){ toast('شغّل الميكروفون أولاً'); return; }
+  cal={run:true,start:performance.now(),samples:[],timer:0};
+  $('#calWrap').hidden=false; $('#calFill').style.width='0%'; $('#calMsg').textContent='تكلّم الآن بصوتك العادي…٣';
+  $('#calBtn').disabled=true;
+  const tick=()=>{
+    if(!cal.run) return;
+    const p=Math.min(1,(performance.now()-cal.start)/3000);
+    $('#calFill').style.width=(p*100)+'%';
+    $('#calMsg').textContent='تكلّم الآن بصوتك العادي… '+Math.max(1,Math.ceil(3-p*3));
+    if(p<1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+  cal.timer=setTimeout(finishCal, 3200);
+}
+function finishCal(){
+  if(!cal.run) return;
+  cal.run=false; clearTimeout(cal.timer);
+  const arr=cal.samples.filter(v=>isFinite(v));
+  $('#calBtn').disabled=false;
+  if(arr.length<5){ $('#calMsg').textContent='لم أسمع شيئاً — اقترب من الميكروفون وأعد المحاولة'; toast('المعايرة فشلت: لا إشارة'); return; }
+  arr.sort((a,b)=>a-b);
+  const med=arr[Math.floor(arr.length/2)];
+  const peak=arr[Math.floor(arr.length*0.9)];
+  S.noise.base={db:med, peak:peak, peaks:Math.round(S.noise.basePeaks||1)};
+  try{ localStorage.setItem('sci-noise-base', JSON.stringify(S.noise.base)); }catch(_){}
+  $('#calMsg').textContent='تمت المعايرة — صوتك '+Math.round(med)+' dB (أقصى '+Math.round(peak)+')';
+  toast('تمت المعايرة على صوتك');
+}
+$('#calBtn').onclick=startCal;
 
+/* ---- الحلقة ---- */
+function noiseDb(){
+  const an=S.noise.an; an.getFloatTimeDomainData(S.noise.time);
+  let sum=0; for(const v of S.noise.time) sum+=v*v;
+  const rms=Math.sqrt(sum/S.noise.time.length);
+  return 20*Math.log10(rms+1e-8);
+}
 function loopNoise(){
   if(!S.noise.on) return;
-  const an=S.noise.an; an.getByteFrequencyData(S.noise.buf); an.getFloatTimeDomainData(S.noise.time);
-  // RMS
+  const an=S.noise.an;
+  an.getFloatTimeDomainData(S.noise.time);
   let sum=0; for(const v of S.noise.time) sum+=v*v;
   const rms=Math.sqrt(sum/S.noise.time.length);
   const db=20*Math.log10(rms+1e-8);
-  // peaks (concurrent voices heuristic)
-  const b=S.noise.buf; let peaks=0, prev=0, prev2=0;
-  for(let i=2;i<420;i++){ if(b[i]>prev && prev>=prev2 && prev>70 && prev>=b[i+1]) peaks++; prev2=prev; prev=b[i]; }
-  const score = clamp(Math.round((db+55)*2.2 + peaks*7 - (50-S.noise.sens)*0.5), 0, 100);
-  let lvl = score<38?0 : score<68?1 : 2;
-  if(calUntil){
-    calAcc.push([db,peaks]);
-    if(performance.now()>calUntil){
-      const n=calAcc.length||1;
-      S.noise.base={db:calAcc.reduce((a,c)=>a+c[0],0)/n, peaks:calAcc.reduce((a,c)=>a+c[1],0)/n};
-      calUntil=0; toast('تمت المعايرة');
-    }
+  an.getByteFrequencyData(S.noise.buf);
+  const b=S.noise.buf; let peaks=0,prev=0,prev2=0;
+  for(let i=2;i<420;i++){ if(b[i]>prev && prev>=prev2 && prev>72 && prev>=b[i+1]) peaks++; prev2=prev; prev=b[i]; }
+  S.noise.lastDb=db; S.noise.lastPeaks=peaks;
+  if(cal.run && db>-90) cal.samples.push(db);
+
+  const sens=(S.noise.sens-50)/2;               // -25..+25 dB
+  let lvl;
+  if(S.noise.base){
+    const d=db-S.noise.base.db;
+    lvl = d>10+sens*0.4 ? 2 : d>4+sens*0.2 ? 1 : 0;
+    if(lvl===1 && peaks>=(S.noise.base.peaks||1)+3) lvl=2;
+  } else {
+    lvl = db>-18 ? 2 : db>-30 ? 1 : 0;
   }
-  if(S.noise.base){ // after calibration: compare with the teacher's own voice profile
-    const dd = db - S.noise.base.db, dp = peaks - S.noise.base.peaks;
-    lvl = (dd>4 && dp>=2) ? 2 : (dd>0 || dp>=1) ? Math.max(lvl,1) : 0;
-  }
-  $('#meterFill').style.width=score+'%';
+  const pct=Math.max(0,Math.min(100,Math.round((db+65)/48*100)));
+  $('#meterFill').style.width=pct+'%';
   $('#meterFill').style.background = ['#2F9E6B','#EFC14E','#E0576E'][lvl];
-  $('#lvlNum').textContent = Math.round(db)+' dB · '+peaks+'';
-  $('#lvlTxt').textContent = ['هادئ','ارتفاع','تداخل أصوات'][lvl];
-  const dots=['#dotG','#dotY','#dotR'];
-  dots.forEach((s,i)=>{ const el=$(s); el.className='dot'+(i===lvl? ' '+['g','y','r'][lvl] : ''); });
-  $('#noiseVal').textContent = ['هادئ','ارتفاع','تداخل'][lvl];
+  $('#lvlNum').textContent=Math.round(db)+' dB · '+peaks;
+  $('#lvlTxt').textContent=['هادئ','ارتفاع','تداخل أصوات'][lvl];
+  ['#dotG','#dotY','#dotR'].forEach((s,i)=>{ const el=$(s); el.className='dot'+(i===lvl? ' '+['g','y','r'][lvl] : ''); });
+  $('#noiseVal').textContent=['هادئ','ارتفاع','تداخل'][lvl];
   S.noise.raf=requestAnimationFrame(loopNoise);
 }
 
@@ -1712,6 +1775,34 @@ window.addEventListener('keydown', e=>{
   if(e.key==='0'){ fitView(); }
   if(e.key==='Escape') $$('.panel').forEach(p=>p.hidden=true);
 });
+/* الزر العائم: يُسحب بحرية ويُحفظ موضعه */
+(function fabDrag(){
+  const el=$('#fabWrap');
+  try{ const p=JSON.parse(localStorage.getItem('sci-fab')||'null');
+       if(p&&p.x!=null){ el.style.left=p.x; el.style.top=p.y; el.style.bottom='auto'; } }catch(_){}
+  let dragging=false, moved=false, sx=0, sy=0, ox=0, oy=0;
+  el.addEventListener('pointerdown', e=>{
+    if(e.button!==undefined && e.button!==0) return;
+    dragging=true; moved=false;
+    const r=el.getBoundingClientRect(); ox=r.left; oy=r.top; sx=e.clientX; sy=e.clientY;
+    el.style.left=r.left+'px'; el.style.top=r.top+'px'; el.style.bottom='auto';
+    try{ el.setPointerCapture(e.pointerId); }catch(_){}
+  });
+  el.addEventListener('pointermove', e=>{
+    if(!dragging) return;
+    const dx=e.clientX-sx, dy=e.clientY-sy;
+    if(Math.abs(dx)+Math.abs(dy)>6) moved=true;
+    const w=el.offsetWidth, h=el.offsetHeight;
+    el.style.left=Math.min(innerWidth-w-6, Math.max(6, ox+dx))+'px';
+    el.style.top=Math.min(innerHeight-h-6, Math.max(6, oy+dy))+'px';
+    e.preventDefault();
+  });
+  const stop=()=>{ if(!dragging) return; dragging=false;
+    try{ localStorage.setItem('sci-fab', JSON.stringify({x:el.style.left,y:el.style.top})); }catch(_){} };
+  el.addEventListener('pointerup', stop);
+  el.addEventListener('pointercancel', stop);
+  el.addEventListener('click', e=>{ if(moved){ e.stopPropagation(); e.preventDefault(); moved=false; } }, true);
+})();
 $('#fabAll').onclick=()=>{ document.body.classList.toggle('focus'); setTimeout(resize,60); $('#quickPen').hidden=true; };
 $('#fabPen').onclick=()=>{ const q=$('#quickPen'); q.hidden=!q.hidden; if(!q.hidden) buildQuickPen(); };
 $('#fsBtn').onclick=()=>{ if(!document.fullscreenElement) document.documentElement.requestFullscreen?.(); else document.exitFullscreen?.(); };
