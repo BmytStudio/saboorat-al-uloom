@@ -272,24 +272,28 @@ body.focus #viewport{border-radius:0;box-shadow:none}
 .node.s-oval .tx{padding:8px 22px}
 .node.s-cloud .tx{padding:6px 18px 4px}
 .node.sel .shp{filter:drop-shadow(0 0 3px rgba(14,124,134,.75)) drop-shadow(0 8px 16px rgba(31,39,51,.22))}
-.node .dfn{position:absolute;left:7%;right:7%;bottom:9%;padding:3px 10px;border-radius:999px;
-  background:rgba(255,255,255,.66);backdrop-filter:blur(8px) saturate(1.2);-webkit-backdrop-filter:blur(8px) saturate(1.2);
-  border:1px solid rgba(255,255,255,.85);box-shadow:0 1px 4px rgba(20,30,40,.12);
+.node .dfn{position:absolute;left:7%;right:7%;bottom:2%;transform:translateY(50%);padding:4px 10px;border-radius:999px;
+  background:rgba(255,255,255,.9);backdrop-filter:blur(8px) saturate(1.15);-webkit-backdrop-filter:blur(8px) saturate(1.15);
+  border:1px solid rgba(255,255,255,.95);box-shadow:0 2px 7px rgba(20,30,40,.18);
   font-size:12.5px;font-weight:800;line-height:1.65;text-align:center;letter-spacing:.1px;
   pointer-events:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.node.s-tri .dfn{left:25%;right:25%;bottom:7%}
-.node.s-diamond .dfn{left:21%;right:21%;bottom:14%}
-.node.s-cloud .dfn{bottom:12%}
+.node.s-oval .dfn{bottom:2%}
+.node.s-hex .dfn{bottom:5%}
+.node.s-tri .dfn{left:22%;right:22%;bottom:7%}
+.node.s-cloud .dfn{left:10%;right:10%;bottom:12%}
+.node.s-diamond .dfn{left:24%;right:24%;bottom:20%;transform:none}
 .node.has-def .tx{padding-bottom:30px}
-.node .nl,.node .nx,.node .nc{position:absolute;width:24px;height:24px;border-radius:50%;background:#fff;border:1px solid var(--line);
+.node .nl,.node .nx,.node .nc,.node .ne{position:absolute;width:24px;height:24px;border-radius:50%;background:#fff;border:1px solid var(--line);
   font-size:12px;display:grid;place-items:center;opacity:0;transition:opacity var(--t);cursor:pointer;z-index:3;
   box-shadow:0 2px 6px rgba(31,39,51,.14)}
 .node:hover .nl,.node:hover .nx,.node:hover .nc,.node.sel .nc{opacity:1}
 .node .nl{left:-11px;top:-11px;color:var(--accent)}
 .node .nx{right:-11px;top:-11px;color:var(--rose)}
 .node .nc{right:-11px;bottom:-11px;color:#2F9E6B;font-weight:800;font-size:13px}
-.node .ne{left:-11px;bottom:-11px;color:#0E7C86;font-size:12px}
-.node .ne.off{background:#F1F4F7;color:#8794A2}
+.node .ne{left:-15px;bottom:-15px;color:#0E7C86;font-size:13px;opacity:0}
+.node.has-def .ne{left:-18px;bottom:-18px}
+.node.sel .ne,.node:hover .ne,.node.col .ne{opacity:1}
+.node .ne.off{background:#FFF1F3;color:#C2415A;border-color:#F2C9D2}
 #mapPanel{position:fixed;z-index:42;left:12px;bottom:98px;width:262px;background:#fff;border:1px solid #E3E8EE;
   border-radius:16px;box-shadow:0 18px 44px rgba(20,30,40,.2);padding:10px;display:none;flex-direction:column;gap:6px;
   font:13px/1.5 inherit;max-height:calc(100vh - 210px);overflow:auto}
@@ -1493,8 +1497,13 @@ function drawNodeLink(ctx,l){
   const A=tr.by[l.a], B=tr.by[l.b]; if(!A||!B) return;
   const L=tr.L[A.id]||0, col=l.c||lvlColor(L);
   const ac={x:A.x+A.w/2,y:A.y+A.h/2}, bc={x:B.x+B.w/2,y:B.y+B.h/2};
-  const p1=edgePt(A,bc.x,bc.y), p2=edgePt(B,ac.x,ac.y);
-  const dx=p2.x-p1.x, dy=p2.y-p1.y, len=Math.hypot(dx,dy)||1;
+  let p1=edgePt(A,bc.x,bc.y), p2=edgePt(B,ac.x,ac.y);
+  let dx=p2.x-p1.x, dy=p2.y-p1.y, len=Math.hypot(dx,dy)||1;
+  // لا تدخل الخطوط في شريط التعريف
+  const padA=(A.def&&A.def.trim())?15:0, padB=(B.def&&B.def.trim())?15:0;
+  if(padA){ p1={x:p1.x+dx/len*padA, y:p1.y+dy/len*padA}; }
+  if(padB){ p2={x:p2.x-dx/len*padB, y:p2.y-dy/len*padB}; }
+  dx=p2.x-p1.x; dy=p2.y-p1.y; len=Math.hypot(dx,dy)||1;
   const nx=-dy/len, ny=dx/len;
   const w0=lvlWidth(L), w1=Math.max(1.1,w0*.42);
   ctx.save();
@@ -1665,7 +1674,7 @@ function renderNodes(){
     const filled=m.fill;
     const txtCol=filled? (lumOf(col)>.6? '#16313D':'#FFFFFF') : '#1F2733';
     const el=document.createElement('div');
-    el.className='node s-'+sh+(MAP_PICK.indexOf(n.id)>=0?' sel':'')+((n.def&&n.def.trim())?' has-def':'');
+    el.className='node s-'+sh+(MAP_PICK.indexOf(n.id)>=0?' sel':'')+((n.def&&n.def.trim())?' has-def':'')+(n.col?' col':'');
     el.dataset.id=n.id;
     el.style.cssText='left:'+n.x+'px;top:'+n.y+'px;width:'+n.w+'px;height:'+n.h+'px';
     el.innerHTML='<svg class="shp" viewBox="0 0 100 100" preserveAspectRatio="none">'+
@@ -1828,6 +1837,7 @@ function buildMapPanel(){
     '<input type="color" id="mpDefColor" title="لون سطر التعريف"></div>'+
     '<input type="text" id="mpRel" placeholder="كلمة الربط (اختياري)" spellcheck="false">'+
     '<div class="mp-r"><button class="mp-btn p" id="mpChild">＋ بطاقة ابنة</button><button class="mp-btn d" id="mpDel">حذف</button></div>'+
+    '<div class="mp-r"><button class="mp-btn" id="mpEye" style="flex:1">👁 إخفاء الفرع</button></div>'+
     '<div class="mp-note" style="margin-top:2px">ترتيب تلقائي:</div>'+
     '<div class="mp-sh" id="mpLayouts" style="grid-template-columns:repeat(4,1fr)"></div>'+
     '<details id="mpPalBox"><summary>ألوان المستويات (غامق ← فاتح)</summary><div id="mpPal"></div>'+
@@ -1891,6 +1901,11 @@ function buildMapPanel(){
   };
   d.querySelector('#mpChild').onclick=()=>{ const n=mapNode(); if(n) addChild(n); };
   d.querySelector('#mpDel').onclick=()=>{ const list=mapSelNodes(); if(list.length) delNodes(list); };
+  d.querySelector('#mpEye').onclick=()=>{
+    const n=mapNode(); if(!n) return;
+    n.col=!n.col; renderNodes(); redraw();
+    toast(n.col? 'أُخفي كل ما تحت هذه البطاقة — اضغط العين لإظهاره' : 'ظهر الفرع');
+  };
   d.querySelector('#mpReset').onclick=()=>{ mapCfg().palette=MAP_PALETTE.slice(); renderNodes(); redraw(); };
   const lbox=d.querySelector('#mpLayouts');
   [['balanced','متناسق'],['tree','شجرة'],['waterfall','شلال'],['radial','دائري']].forEach(([k,label])=>{
@@ -1933,6 +1948,10 @@ function mapPanelSync(){
     try{ dcEl.value=(list.length&&list[0].dc)||m.defColor||'#E1194B'; }catch(_){}
   }
   d.querySelector('#mpDef').disabled=!n;
+  const eyeBtn=d.querySelector('#mpEye');
+  let kidsN=[];
+  try{ kidsN=(n && (mapTree().kids[n.id]||[])) || []; }catch(_){ kidsN=[]; }
+  if(eyeBtn){ eyeBtn.disabled=!(n&&kidsN.length); eyeBtn.textContent = (n&&n.col)? '👁 إظهار الفرع' : '👁 إخفاء الفرع'; }
   d.querySelector('#mpRel').disabled=!(n&&hasParent(n.id));
   d.querySelector('#mpText').disabled=!n;
   d.querySelector('#mpColor').disabled=!list.length;
@@ -2348,7 +2367,7 @@ async function exportAllPdf(){
 /* ================= حفظ الدرس / فتحه ================= */
 function lessonData(){
   return {
-    v:2, at:new Date().toISOString(), names:S.names,
+    v:2, at:new Date().toISOString(), names:S.names, classes:S.classes, classId:S.classId,
     tabs:TABS.map(t=>({kind:t.kind,name:t.name,view:t.view,page:t.page,total:t.total,
       pageW:t.pageW,pageH:t.pageH,mediaName:t.mediaName||'',
       strokes:t.strokes,nodes:t.nodes,links:t.links,zones:t.zones||[],icons:t.icons||[],texts:t.texts||[],layers:t.layers,activeLayer:t.activeLayer,layerSeq:t.layerSeq,map:t.map||null}))
@@ -2374,11 +2393,21 @@ function tabFromData(td, fallbackName){
   }
   return t;
 }
+function clearTabs(){
+  TABS.forEach(t=>{ try{ if(t.pageEl) t.pageEl.remove(); }catch(_){} });
+  TABS.length=0; ACT=0;
+  try{ nodesHost.innerHTML=''; labelsHost.innerHTML=''; }catch(_){}
+}
 function loadLessonObj(d){
-  if(!d || !Array.isArray(d.tabs)) throw new Error('ملف غير صالح');
-  while(TABS.length) closeTab(0);
+  if(!d || !Array.isArray(d.tabs) || !d.tabs.length) throw new Error('ملف غير صالح');
+  clearTabs();
   d.tabs.forEach(td=>tabFromData(td));
-  if(Array.isArray(d.names)){ S.names=d.names; updateWheelCount(); drawWheel(); }
+  if(Array.isArray(d.classes) && d.classes.length){
+    S.classes=d.classes.map(c=>({id:c.id||('c'+Math.random().toString(36).slice(2,7)), name:c.name||'فصل', names:Array.isArray(c.names)?c.names.filter(Boolean):[]}));
+    S.classId=(d.classId && S.classes.some(c=>c.id===d.classId))? d.classId : S.classes[0].id;
+    syncNamesFromClass(); renderClassSelect(); saveClasses();
+  } else if(Array.isArray(d.names)){ S.names=d.names; }
+  updateWheelCount(); drawWheel();
   activate(0,true);
 }
 $('#fileLesson').onchange=async e=>{
