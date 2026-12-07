@@ -314,11 +314,46 @@ body.focus #viewport{border-radius:0;box-shadow:none}
   .dock-title{display:none}
   #dock .spacer{display:none}
   #dock>div:last-child{display:none}
-  .panel{left:50%!important;transform:translateX(-50%);bottom:196px;width:min(92vw,340px)}
+  .panel{left:12px!important;right:12px;transform:none!important;bottom:196px;width:auto;max-height:50vh;overflow:auto}
   #fab{top:68px;bottom:auto;left:8px;width:42px;height:42px}
   body.focus #fab{top:68px;bottom:auto}
 }
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+/* ---------- بطاقات التسمية ---------- */
+#labelsLayer{position:absolute;inset:0;pointer-events:none;z-index:3}
+.zone{position:absolute;border:2px dashed #7aa7c7;border-radius:12px;background:rgba(44,127,184,.07);
+      display:flex;align-items:center;justify-content:center;padding:4px;box-sizing:border-box;
+      font-family:inherit;font-weight:700;font-size:18px;color:#2C7FB8;text-align:center}
+.zone .zl{opacity:0;transition:opacity .2s}
+.zone.ok{border-style:solid;border-color:#2F9E6B;background:rgba(47,158,107,.16);color:#1f6b4a}
+.zone.ok .zl{opacity:1}
+.zone.bad{border-color:#E0576E;background:rgba(224,87,110,.14);animation:zshake .4s}
+@keyframes zshake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+#zoneGrab{position:absolute;inset:0;z-index:6;cursor:crosshair;touch-action:none}
+#cardsTray{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:47;display:flex;gap:8px;
+  flex-wrap:wrap;justify-content:center;max-width:min(92vw,760px);padding:8px 10px;background:rgba(255,253,248,.97);
+  border:1px solid #e6e1d6;border-radius:14px;box-shadow:0 8px 24px rgba(20,30,40,.14)}
+.chip{font-family:inherit;font-weight:600;font-size:15px;padding:10px 14px;border-radius:10px;background:#E7E7FB;
+  color:#3b3b6b;border:1px solid #cfcff0;cursor:grab;user-select:none;touch-action:none}
+.chip.sel{outline:3px solid #5B5BD6}
+.chip.ghost{position:fixed;z-index:60;pointer-events:none;opacity:.92;transform:translate(-50%,-50%);box-shadow:0 6px 16px rgba(0,0,0,.2)}
+#zoneDialog{position:fixed;inset:0;z-index:75;background:rgba(10,20,30,.35);display:flex;align-items:center;justify-content:center}
+#zoneDialog .box{background:#fff;border-radius:16px;padding:16px;width:min(90vw,360px);box-shadow:0 20px 50px rgba(0,0,0,.25);font-family:inherit}
+#zoneDialog input{width:100%;padding:11px;border:1px solid #d8d8e0;border-radius:10px;font:inherit;box-sizing:border-box}
+
+/* ---------- أيقونات المنهج ---------- */
+#iconsLayer{position:absolute;inset:0;pointer-events:none;z-index:4}
+.sticker{position:absolute;pointer-events:auto;cursor:grab;color:#1F2733;touch-action:none}
+.sticker svg{width:100%;height:100%;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.sticker .sx{position:absolute;top:-9px;right:-9px;width:22px;height:22px;border-radius:50%;background:#E0576E;color:#fff;
+  border:0;font:700 12px/22px system-ui;text-align:center;cursor:pointer;padding:0;display:none}
+.sticker:hover .sx,.sticker.sel .sx{display:block}
+#iconsGrid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;max-height:250px;overflow:auto}
+#iconsGrid button{aspect-ratio:1;border:1px solid #e6e1d6;background:#fff;border-radius:12px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;color:#1F2733;padding:6px}
+#iconsGrid button:hover{border-color:#5B5BD6;background:#F6F6FF}
+#iconsGrid svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 </style>
 </head>
 <body>
@@ -369,6 +404,7 @@ body.focus #viewport{border-radius:0;box-shadow:none}
   <button class="tool" data-tool="laser" title="مؤشر ليزر"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span class="tip">مؤشر ليزر</span></button>
   <button class="tool" data-tool="spot" title="دائرة ضوء"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6"/><path d="M15.5 15.5L21 21"/></svg><span class="tip">دائرة ضوء (ستارة)</span></button>
   <button class="tool" data-tool="map" title="خريطة مفاهيم"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="5" rx="1.4"/><rect x="2.5" y="16" width="6" height="5" rx="1.4"/><rect x="15.5" y="16" width="6" height="5" rx="1.4"/><path d="M12 8v4M12 12H5.5v4M12 12h6.5v4"/></svg><span class="tip">خريطة مفاهيم</span></button>
+  <button class="tool" data-tool="zone" title="بطاقات: منطقة إجابة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2" stroke-dasharray="4 3"/><path d="M8 12h8M12 9v6"/></svg><span class="tip">بطاقات التسمية: ارسم منطقة</span></button>
   <button class="tool" data-tool="erase" title="ممحاة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 20h12"/><path d="M15.5 3.5l5 5a1.4 1.4 0 0 1 0 2l-8.5 8.5H7l-3.5-3.5a1.4 1.4 0 0 1 0-2L13.5 3.5a1.4 1.4 0 0 1 2 0z"/></svg><span class="tip">ممحاة</span></button>
   <div class="sep"></div>
   <button class="tool" data-tool="ruler" title="مسطرة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/></svg><span class="tip">مسطرة أفقية/رأسية</span></button>
@@ -386,6 +422,12 @@ body.focus #viewport{border-radius:0;box-shadow:none}
   <div id="tabList"></div>
   <button id="tabAdd" title="تبويب جديد">+</button>
 </div>
+<div id="cardsTray" hidden></div>
+<div class="panel" id="iconsPanel" hidden>
+  <h4>أيقونات science <button class="x" data-close>✕</button></h4>
+  <div id="iconsGrid"></div>
+  <div style="font-size:11px;color:var(--muted);margin-top:8px">اضغط أيقونة لتضاف على الصفحة، ثم اسحبها حيث تريد.</div>
+</div>
 <div id="tabMenu" hidden>
   <button data-kind="board">سبورة فارغة</button>
   <button data-kind="pptx">بوربوينت</button>
@@ -398,9 +440,12 @@ body.focus #viewport{border-radius:0;box-shadow:none}
     <div id="world">
       <div id="pageHost"></div>
       <div id="nodes"></div>
+      <div id="labelsLayer"></div>
+      <div id="iconsLayer"></div>
     </div>
     <canvas id="inkCanvas"></canvas>
     <canvas id="laserCanvas"></canvas>
+    <div id="zoneGrab" hidden></div>
     <div class="loader" id="loader"><div><div class="sp"></div><div class="tx" id="loaderTx">أفتح الملف…</div></div></div>
     <div class="hint" id="hint">
       <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
@@ -441,6 +486,11 @@ body.focus #viewport{border-radius:0;box-shadow:none}
   <button class="dock-card" id="grpCard">
     <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#5B5BD6" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M2.5 20a5.5 5.5 0 0 1 11 0"/><path d="M14 20a4 4 0 0 1 7 0"/></svg>
     <div style="text-align:right"><div class="lbl">المجموعات</div><div class="val" style="font-size:14px">توزيع</div></div>
+  </button>
+
+  <button class="dock-card" id="iconsCard">
+    <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#5B5BD6" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.2"/><ellipse cx="12" cy="12" rx="9" ry="4"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(120 12 12)"/></svg>
+    <div style="text-align:right"><div class="lbl">أيقونات</div><div class="val" style="font-size:14px">المنهج</div></div>
   </button>
 
   <button class="dock-card" id="calcCard">
@@ -646,6 +696,7 @@ function setTool(t){
   }
   S.tool=t;
   setToolUI(t);
+  if(typeof labelsSync==='function') labelsSync();
   if($('#quickPen') && !$('#quickPen').hidden) buildQuickPen();
 }
 $$('.tool[data-tool]').forEach(b=> b.onclick=()=>{
@@ -719,7 +770,7 @@ const ICONS={ board:'<path d="M4 4h16v12H4z"/><path d="M8 20h8M12 16v4"/>',
               pptx:'<path d="M4 4h9l7 7v9H4z"/><path d="M13 4v7h7"/>',
               pdf:'<path d="M6 3h8l4 4v14H6z"/><path d="M9 12h6M9 16h4"/>' };
 function newTabObj(kind,name){
-  return { kind, name, view:{x:0,y:0,z:1}, page:0, total:0, strokes:[], nodes:[], links:[],
+  return { kind, name, view:{x:0,y:0,z:1}, page:0, total:0, strokes:[], nodes:[], links:[], zones:[], icons:[],
            layers:[{id:1,name:'طبقة ١',visible:true}], activeLayer:1, layerSeq:2,
            pageEl:null, doc:null, pageW:0, pageH:0, pdfCache:new Map() };
 }
@@ -753,6 +804,8 @@ function activate(i, isNew){
   S.mode = t.kind==='board' ? 'blank' : t.kind;
   S.page=t.page; S.total=t.total;
   applyView(); renderNodes();
+  if(typeof renderLabels==='function') renderLabels();
+  if(typeof renderIcons==='function') renderIcons();
   if(isNew) fitView();
   redraw(); drawGrid();
   updatePager(); renderTabs();
@@ -1428,7 +1481,7 @@ function lessonData(){
     v:2, at:new Date().toISOString(), names:S.names,
     tabs:TABS.map(t=>({kind:t.kind,name:t.name,view:t.view,page:t.page,total:t.total,
       pageW:t.pageW,pageH:t.pageH,mediaName:t.mediaName||'',
-      strokes:t.strokes,nodes:t.nodes,links:t.links,layers:t.layers,activeLayer:t.activeLayer,layerSeq:t.layerSeq}))
+      strokes:t.strokes,nodes:t.nodes,links:t.links,zones:t.zones||[],icons:t.icons||[],layers:t.layers,activeLayer:t.activeLayer,layerSeq:t.layerSeq}))
   };
 }
 function saveLesson(){
@@ -1448,7 +1501,7 @@ $('#fileLesson').onchange=async e=>{
     d.tabs.forEach(td=>{
       const t=newTabObj(td.kind,td.name||'درس');
       Object.assign(t,{view:td.view||{x:0,y:0,z:1},page:td.page||0,total:td.total||0,pageW:td.pageW||0,pageH:td.pageH||0,
-        strokes:td.strokes||[],nodes:td.nodes||[],links:td.links||[],layers:td.layers||[{id:1,name:'طبقة ١',visible:true}],
+        strokes:td.strokes||[],nodes:td.nodes||[],links:td.links||[],zones:td.zones||[],icons:td.icons||[],layers:td.layers||[{id:1,name:'طبقة ١',visible:true}],
         activeLayer:td.activeLayer||1,layerSeq:td.layerSeq||2,mediaName:td.mediaName||''});
       addTab(t);
       if(t.kind!=='board'){
@@ -1807,6 +1860,226 @@ $('#fabAll').onclick=()=>{ document.body.classList.toggle('focus'); setTimeout(r
 $('#fabPen').onclick=()=>{ const q=$('#quickPen'); q.hidden=!q.hidden; if(!q.hidden) buildQuickPen(); };
 $('#fsBtn').onclick=()=>{ if(!document.fullscreenElement) document.documentElement.requestFullscreen?.(); else document.exitFullscreen?.(); };
 
+/* ---------- بطاقات التسمية على المخطط ---------- */
+const labelsHost=$('#labelsLayer'), zoneGrab=$('#zoneGrab'), cardsTray=$('#cardsTray');
+let zdrag=null, chipDrag=null, selChip=null;
+
+function w2p(cx,cy){
+  const r=viewport.getBoundingClientRect(), v=tab().view;
+  return {x:(cx-r.left-v.x)/v.z, y:(cy-r.top-v.y)/v.z};
+}
+function labelsSync(){
+  if(!zoneGrab) return;
+  zoneGrab.hidden = S.tool!=='zone';
+  const t=tab();
+  if(S.tool!=='cards') selChip=null;
+  refreshTray();
+  labelsHost.querySelectorAll('.zone').forEach((el,i)=>{});
+}
+function renderLabels(){
+  const t=tab();
+  labelsHost.innerHTML='';
+  (t.zones||[]).forEach(z=>{
+    const d=document.createElement('div');
+    d.className='zone'+(z.done?' ok':'');
+    d.style.left=z.x+'px'; d.style.top=z.y+'px'; d.style.width=z.w+'px'; d.style.height=z.h+'px';
+    d.innerHTML='<span class="zl">'+escapeHtml(z.label)+'</span>';
+    labelsHost.appendChild(d); z.el=d;
+  });
+  labelsSync();
+}
+function refreshTray(){
+  const t=tab(), open=(t.zones||[]).filter(z=>!z.done);
+  const show = S.tool==='cards' && open.length>0;
+  cardsTray.hidden=!show;
+  if(!show){ cardsTray.innerHTML=''; return; }
+  const order=[...open].sort((a,b)=>(hashStr(a.id)%97)-(hashStr(b.id)%97));
+  cardsTray.innerHTML='';
+  order.forEach(z=>{
+    const c=document.createElement('div'); c.className='chip'+(selChip===z.id?' sel':'');
+    c.textContent=z.label; c.dataset.zid=z.id;
+    c.addEventListener('pointerdown', chipDown);
+    cardsTray.appendChild(c);
+  });
+}
+function hashStr(s){ let h=0; for(let i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))|0; return Math.abs(h); }
+
+/* رسم منطقة */
+zoneGrab.addEventListener('pointerdown', e=>{
+  if(S.tool!=='zone') return;
+  const p=w2p(e.clientX,e.clientY);
+  const el=document.createElement('div'); el.className='zone'; el.style.borderColor='#5B5BD6';
+  labelsHost.appendChild(el);
+  zdrag={x0:p.x,y0:p.y,el};
+  try{ zoneGrab.setPointerCapture(e.pointerId); }catch(_){}
+  e.preventDefault();
+});
+zoneGrab.addEventListener('pointermove', e=>{
+  if(!zdrag) return;
+  const p=w2p(e.clientX,e.clientY);
+  Object.assign(zdrag.el.style,{left:Math.min(p.x,zdrag.x0)+'px',top:Math.min(p.y,zdrag.y0)+'px',
+    width:Math.abs(p.x-zdrag.x0)+'px',height:Math.abs(p.y-zdrag.y0)+'px'});
+});
+zoneGrab.addEventListener('pointerup', e=>{
+  if(!zdrag) return;
+  const p=w2p(e.clientX,e.clientY);
+  const x=Math.min(p.x,zdrag.x0), y=Math.min(p.y,zdrag.y0), w=Math.abs(p.x-zdrag.x0), h=Math.abs(p.y-zdrag.y0);
+  zdrag.el.remove(); zdrag=null;
+  if(w<40||h<26){ toast('اسحب مساحة أكبر للمنطقة'); return; }
+  askZoneLabel(x,y,w,h);
+});
+
+function askZoneLabel(x,y,w,h){
+  const d=document.createElement('div'); d.id='zoneDialog';
+  d.innerHTML='<div class="box"><div style="font-weight:700;margin-bottom:8px">نص البطاقة الصحيحة لهذه المنطقة</div>'+
+    '<input id="zLab" placeholder="مثال: الميتوكوندريا" spellcheck="false">'+
+    '<div style="display:flex;gap:8px;margin-top:12px">'+
+    '<button id="zOk" style="flex:1;padding:10px;border:0;border-radius:10px;background:#2F9E6B;color:#fff;font:inherit;font-weight:700;cursor:pointer">حفظ</button>'+
+    '<button id="zNo" style="flex:1;padding:10px;border:1px solid #d8d8e0;border-radius:10px;background:#fff;font:inherit;cursor:pointer">إلغاء</button>'+
+    '</div></div>';
+  document.body.appendChild(d);
+  const inp=d.querySelector('#zLab'); setTimeout(()=>inp.focus(),40);
+  const done=ok=>{
+    if(ok){ const v=inp.value.trim(); if(!v){ inp.focus(); return; }
+      const t=tab(); t.zones=t.zones||[];
+      t.zones.push({id:'z'+Date.now()+Math.random().toString(36).slice(2,5),x,y,w,h,label:v,done:false});
+      d.remove(); setTool('cards'); renderLabels();
+      toast('أضيفت المنطقة — اسحب بطاقتها من الشريط'); return;
+    }
+    d.remove(); renderLabels();
+  };
+  d.querySelector('#zOk').onclick=()=>done(true);
+  d.querySelector('#zNo').onclick=()=>done(false);
+  inp.addEventListener('keydown',ev=>{ if(ev.key==='Enter'){ ev.preventDefault(); done(true); } if(ev.key==='Escape') done(false); });
+}
+
+/* سحب البطاقة */
+function chipDown(e){
+  const c=e.currentTarget, zid=c.dataset.zid, sx=e.clientX, sy=e.clientY;
+  const ghost=c.cloneNode(true); ghost.classList.add('ghost');
+  ghost.style.left=sx+'px'; ghost.style.top=sy+'px';
+  document.body.appendChild(ghost);
+  let moved=false;
+  const mv=ev=>{
+    if(Math.hypot(ev.clientX-sx,ev.clientY-sy)>8) moved=true;
+    ghost.style.left=ev.clientX+'px'; ghost.style.top=ev.clientY+'px';
+  };
+  const up=ev=>{
+    ghost.remove();
+    document.removeEventListener('pointermove',mv); document.removeEventListener('pointerup',up);
+    if(!moved){
+      selChip = selChip===zid ? null : zid;
+      refreshTray();
+      return;
+    }
+    dropCard(zid, ev.clientX, ev.clientY);
+  };
+  document.addEventListener('pointermove',mv); document.addEventListener('pointerup',up);
+  e.preventDefault();
+}
+function dropCard(zid,cx,cy){
+  const t=tab(), p=w2p(cx,cy);
+  const zone=(t.zones||[]).find(z=>!z.done && p.x>=z.x && p.x<=z.x+z.w && p.y>=z.y && p.y<=z.y+z.h);
+  if(!zone){ toast('أفلت البطاقة داخل منطقة'); return; }
+  if(zone.id!==zid){
+    toast('ليست المنطقة الصحيحة — جرّب غيرها');
+    if(zone.el){ zone.el.classList.add('bad'); setTimeout(()=>zone.el.classList.remove('bad'),600); }
+    return;
+  }
+  zone.done=true; selChip=null; renderLabels(); toast('إجابة صحيحة ✓');
+}
+/* نقر لمن اختار بطاقة ثم نقر منطقة */
+viewport.addEventListener('click', e=>{
+  if(!selChip || S.tool!=='cards') return;
+  if(e.target.closest('.chip')||e.target.closest('#cardsTray')) return;
+  dropCard(selChip, e.clientX, e.clientY);
+});
+
+/* ---------- أيقونات المنهج ---------- */
+const SCI_ICONS={
+ atom:['الذرة','<circle cx="12" cy="12" r="2.2"/><ellipse cx="12" cy="12" rx="9" ry="4"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(120 12 12)"/>'],
+ flask:['دورق','<path d="M9 3h6M10 3v5l-5 9a3 3 0 0 0 2.6 4.5h8.8A3 3 0 0 0 19 17l-5-9V3"/><path d="M7 15h10"/>'],
+ beaker:['كأس','<path d="M6 3h12M7 3v14a3 3 0 0 0 3 3h4a3 3 0 0 0 3-3V3"/><path d="M7 12h10"/>'],
+ tube:['أنبوب اختبار','<path d="M9 3h6M10 3v14a2 2 0 0 0 4 0V3"/><path d="M10 12h4"/>'],
+ micro:['مجهر','<path d="M6 21h13"/><path d="M9 21v-8a3 3 0 0 1 6 0v3"/><circle cx="12" cy="5" r="2"/><path d="M14 16h4a3 3 0 0 1 0 5h-4"/>'],
+ dna:['DNA','<path d="M7 3c0 6 10 6 10 12s-10 6-10 6"/><path d="M17 3c0 6-10 6-10 12s10 6 10 6"/><path d="M8 7h8M8 17h8"/>'],
+ cell:['خلية','<circle cx="12" cy="12" r="9"/><circle cx="10" cy="11" r="3"/><path d="M16 15a2 2 0 1 0-1-3.7"/>'],
+ leaf:['ورقة','<path d="M4 20c0-9 7-16 16-16 0 9-7 16-16 16z"/><path d="M9 15l7-7"/>'],
+ heart:['قلب','<path d="M12 20s-7-4.6-7-9.6A4.4 4.4 0 0 1 12 7a4.4 4.4 0 0 1 7 3.4C19 15.4 12 20 12 20z"/>'],
+ lung:['رئة','<path d="M12 3v7"/><path d="M9 10c-2 0-4 3-4 6s1 5 3 5 3-2 3-4V10"/><path d="M15 10c2 0 4 3 4 6s-1 5-3 5-3-2-3-4V10"/>'],
+ magnet:['مغناطيس','<path d="M6 4v8a6 6 0 0 0 12 0V4"/><path d="M6 9h4M14 9h4"/>'],
+ battery:['بطارية','<rect x="3" y="7" width="16" height="10" rx="2"/><path d="M21 10v4"/><path d="M7 10v4M11 10v4"/>'],
+ bulb:['مصباح','<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3 11.2V16h6v-1.8A6 6 0 0 0 12 3z"/>'],
+ circuit:['دارة','<path d="M3 12h3l1.5-3 2 6 2-6 2 6 1.5-3H21"/><circle cx="7" cy="12" r="1"/>'],
+ lens:['عدسة','<path d="M4 6c4 0 6 2.5 6 6s-2 6-6 6z"/><path d="M20 6c-4 0-6 2.5-6 6s2 6 6 6z"/>'],
+ prism:['منشور','<path d="M12 3l9 16H3z"/><path d="M3 12h5"/><path d="M15 8l6-2M15 12h7M15 16l6 2"/>'],
+ planet:['كوكب','<circle cx="12" cy="12" r="6"/><ellipse cx="12" cy="12" rx="11" ry="4" transform="rotate(-20 12 12)"/>'],
+ star:['نجم','<path d="M12 3l2.6 5.6 6 .7-4.5 4 1.2 6-5.3-3-5.3 3 1.2-6-4.5-4 6-.7z"/>'],
+ thermo:['ميزان حرارة','<path d="M14 14V5a2 2 0 1 0-4 0v9a4 4 0 1 0 4 0z"/><path d="M12 8v7"/>'],
+ scale:['ميزان','<path d="M12 3v18M5 21h14M4 8h16"/><path d="M4 8l-2 5a3 3 0 0 0 6 0z"/><path d="M20 8l2 5a3 3 0 0 1-6 0z"/>'],
+ drop:['قطرة','<path d="M12 3s6 6.5 6 10a6 6 0 0 1-12 0c0-3.5 6-10 6-10z"/>'],
+ wind:['ريح','<path d="M3 8h10a3 3 0 1 0-3-3"/><path d="M3 12h14a3 3 0 1 1-3 3"/><path d="M3 16h7"/>'],
+ sun:['شمس','<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>'],
+ gear:['ترس','<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>'],
+ eye:['عين','<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'],
+ virus:['فيروس','<circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/>'],
+ wave:['موجة','<path d="M2 12c2-4 4-4 6 0s4 4 6 0 4-4 6 0"/>'],
+ cloud:['سحابة','<path d="M7 18a4 4 0 0 1 0-8 5 5 0 0 1 9.6-1A4 4 0 0 1 17 18z"/>'],
+ flame:['لهب','<path d="M12 3c4 5 6 7 6 11a6 6 0 0 1-12 0c0-2 1-3.5 2.5-5C9 10 10 8 12 3z"/>'],
+ rock:['صخر','<path d="M3 18l5-9 4 5 3-3 6 7z"/>'],
+ bone:['عظم','<path d="M7 7a2.5 2.5 0 1 1 3.5-3.5L17 10a2.5 2.5 0 1 1 3.5 3.5L14 20a2.5 2.5 0 1 1-3.5-3.5z"/>']
+};
+const iconsHost=$('#iconsLayer');
+function buildIconsGrid(){
+  const g=$('#iconsGrid'); if(!g || g.dataset.done) return;
+  g.dataset.done='1';
+  Object.entries(SCI_ICONS).forEach(([k,[name,inner]])=>{
+    const b=document.createElement('button'); b.title=name; b.dataset.ic=k;
+    b.innerHTML='<svg viewBox="0 0 24 24">'+inner+'</svg>';
+    b.onclick=()=>{ addSticker(k); };
+    g.appendChild(b);
+  });
+}
+$('#iconsCard').onclick=()=>{ buildIconsGrid(); togglePanel('#iconsPanel'); };
+function addSticker(k){
+  const t=tab(), v=t.view;
+  const cx=(VW/2-v.x)/v.z, cy=(VH/2-v.y)/v.z;
+  t.icons=t.icons||[];
+  t.icons.push({id:'i'+Date.now()+Math.random().toString(36).slice(2,5),k,x:Math.round(cx-48),y:Math.round(cy-48),s:96});
+  renderIcons(); toast('أُضيفت: '+(SCI_ICONS[k]?SCI_ICONS[k][0]:k));
+}
+function renderIcons(){
+  const t=tab(); if(!iconsHost) return;
+  iconsHost.innerHTML='';
+  (t.icons||[]).forEach(ic=>{
+    const d=document.createElement('div');
+    d.className='sticker'; d.dataset.id=ic.id;
+    d.style.left=ic.x+'px'; d.style.top=ic.y+'px'; d.style.width=ic.s+'px'; d.style.height=ic.s+'px';
+    const def=SCI_ICONS[ic.k];
+    d.innerHTML='<svg viewBox="0 0 24 24">'+(def?def[1]:'')+'</svg><button class="sx" title="حذف">✕</button>';
+    iconsHost.appendChild(d);
+  });
+}
+iconsHost.addEventListener('pointerdown', e=>{
+  const el=e.target.closest('.sticker'); if(!el) return;
+  const t=tab(), ic=(t.icons||[]).find(x=>x.id===el.dataset.id); if(!ic) return;
+  if(e.target.classList.contains('sx')){
+    t.icons=t.icons.filter(x=>x!==ic); renderIcons(); e.stopPropagation(); return;
+  }
+  const s={mx:e.clientX,my:e.clientY,x:ic.x,y:ic.y};
+  const mv=ev=>{ const z=tab().view.z; ic.x=s.x+(ev.clientX-s.mx)/z; ic.y=s.y+(ev.clientY-s.my)/z;
+    el.style.left=ic.x+'px'; el.style.top=ic.y+'px'; };
+  const up=()=>{ document.removeEventListener('pointermove',mv); document.removeEventListener('pointerup',up); };
+  document.addEventListener('pointermove',mv); document.addEventListener('pointerup',up);
+  e.stopPropagation(); e.preventDefault();
+});
+/* تكبير/تصغير الأيقونة المختارة */
+iconsHost.addEventListener('dblclick', e=>{
+  const el=e.target.closest('.sticker'); if(!el) return;
+  const t=tab(), ic=(t.icons||[]).find(x=>x.id===el.dataset.id); if(!ic) return;
+  ic.s = ic.s>=180 ? 80 : Math.round(ic.s*1.35); renderIcons();
+});
+
 /* ---------- lazy libs ( مضغوطة داخل الملف · تُفكّ عند أول فتح ) ---------- */
 async function libBytes(id){
   const el=document.getElementById(id);
@@ -1816,7 +2089,7 @@ async function libBytes(id){
   return new Uint8Array(await new Response(stream).arrayBuffer());
 }
 try{ const n=JSON.parse(localStorage.getItem('sci-names')||'[]'); if(Array.isArray(n)) S.names=n; }catch(_){}
-updateWheelCount(); drawWheel(); paintTimer();
+updateWheelCount(); drawWheel(); paintTimer(); buildIconsGrid();
 addTab(newTabObj('board','سبورة'));
 resize(); fitView();
 setTimeout(()=>{ $('#hint').style.opacity='1'; }, 60);
