@@ -203,13 +203,16 @@ body.focus #viewport{border-radius:0;box-shadow:none}
 #tabAdd:hover{background:var(--accent-soft);color:var(--accent)}
 #tabMenu[hidden]{display:none}
 #tabMenu{position:fixed;z-index:60;background:#fff;border-radius:14px;box-shadow:0 14px 34px rgba(31,39,51,.18);padding:6px;display:flex;flex-direction:column;gap:2px}
-#pptxNote{position:fixed;top:118px;left:50%;transform:translateX(-50%);z-index:70;max-width:min(92vw,640px);
-  display:flex;gap:10px;align-items:flex-start;background:#FFF8E8;border:1px solid #EFD9A8;border-radius:16px;padding:10px 12px;
-  box-shadow:0 12px 30px rgba(31,39,51,.16);font-size:12.5px;line-height:1.75;color:#5B4A22}
-#pptxNote[hidden]{display:none}
-#pptxNote .pn-ic{font-size:18px;line-height:1.2}
-#pptxNote b{display:block;font-size:13px;color:#7A5B12;margin-bottom:2px}
-#pptxNote button{margin-inline-start:auto;background:#fff;border:1px solid #E3CFA0;border-radius:10px;padding:5px 10px;font:inherit;cursor:pointer;flex:none}
+#pptxAsk{position:fixed;inset:0;z-index:75;background:rgba(16,24,34,.42);display:grid;place-items:center;padding:16px}
+#pptxAsk[hidden]{display:none}
+#pptxAsk .box{background:#fff;border-radius:20px;padding:16px;width:min(94vw,460px);box-shadow:0 24px 60px rgba(16,24,34,.3);text-align:start}
+#pptxAsk h3{font-size:15.5px;margin-bottom:6px;color:#1F2733}
+#pptxAsk p{font-size:13px;line-height:1.85;color:#5A6472;margin-bottom:10px}
+#pptxAsk ul{font-size:12.5px;line-height:1.9;color:#8A6A1E;background:#FFF8E8;border:1px solid #EFD9A8;border-radius:12px;padding:8px 14px;margin-bottom:12px}
+#pptxAsk .acts{display:flex;gap:8px}
+#pptxAsk .acts button{flex:1;padding:11px;border-radius:12px;font:inherit;font-weight:700;cursor:pointer;border:1px solid #E4DFD4;background:#fff}
+#pptxAsk .acts .go{background:#0E7C86;color:#fff;border-color:transparent}
+#pptxAsk small{display:block;font-size:11px;color:#98A1AC;margin-top:9px;line-height:1.7}
 #tabMenu button{padding:9px 14px;border-radius:9px;font-size:13px;text-align:right}
 #tabMenu button:hover{background:#F4F2EC}
 
@@ -469,10 +472,17 @@ body.focus #viewport{border-radius:0;box-shadow:none}
   <div id="iconsGrid"></div>
   <div style="font-size:11px;color:var(--muted);margin-top:8px">اضغط أيقونة لتضاف على الصفحة، ثم اسحبها حيث تريد.</div>
 </div>
-<div id="pptxNote" hidden>
-  <div class="pn-ic">⚠️</div>
-  <div class="pn-tx"><b>معاينة تقريبية</b><span id="pptxNoteTx"></span></div>
-  <button id="pptxNoteX">حسناً</button>
+<div id="pptxAsk" hidden>
+  <div class="box">
+    <h3 id="pptxAskTitle">هذا العرض فيه عناصر لا يعرضها المتصفح</h3>
+    <p id="pptxAskTx"></p>
+    <ul id="pptxAskList"></ul>
+    <div class="acts">
+      <button class="go" id="pptxAskGo">حوّل إلى PDF الآن</button>
+      <button id="pptxAskNo">لا، تابع كما هو</button>
+    </div>
+    <small>«حوّل إلى PDF» يفتح لك اختيار ملف البي دي إف بعد تصديره من بوربوينت، لأن التحويل الحقيقي يجري داخل بوربوينت نفسه — المتصفح لا يستطيع تحويل عروض بوربوينت.</small>
+  </div>
 </div>
 
 <div id="tabMenu" hidden>
@@ -739,13 +749,19 @@ function pptxIssues(buf){
   if(bytesHave(u8,'ppt/diagrams/')) out.push('رسومات تخطيطية (SmartArt) تظهر مبسطة');
   return out;
 }
-function showPptxNote(items){
-  const n=$('#pptxNote'); if(!n) return;
-  $('#pptxNoteTx').textContent='هذا العرض فيه '+items.join(' و')+' — لذا قد تبدو بعض العناصر ناقصة أو مختلفة. للحصول على الشكل المطابق تماماً: في بوربوينت اختر «ملف ← تصدير ← إنشاء PDF»، ثم اسحب ملف البي دي إف إلى السبورة.';
-  n.hidden=false;
-  clearTimeout(showPptxNote.t); showPptxNote.t=setTimeout(()=>{ n.hidden=true; },20000);
+function showPptxAsk(items, opts){
+  const box=$('#pptxAsk'); if(!box) return;
+  const o=opts||{};
+  $('#pptxAskTitle').textContent=o.title||'هذا العرض فيه عناصر لا يعرضها المتصفح';
+  $('#pptxAskTx').textContent=o.body||'بدّلنا العرض كما هو، لكن هذه العناصر قد تظهر ناقصة أو مختلفة:';
+  const ul=$('#pptxAskList'); ul.innerHTML='';
+  (items||[]).forEach(x=>{ const li=document.createElement('li'); li.textContent=x; ul.appendChild(li); });
+  ul.hidden=!(items&&items.length);
+  $('#pptxAskGo').textContent=o.goLabel||'حوّل إلى PDF الآن';
+  box.hidden=false;
 }
-$('#pptxNoteX').onclick=()=>{ $('#pptxNote').hidden=true; };
+$('#pptxAskNo').onclick=()=>{ $('#pptxAsk').hidden=true; };
+$('#pptxAskGo').onclick=()=>{ $('#pptxAsk').hidden=true; $('#filePdf').click(); };
 
 /* ---------- palette ---------- */
 const swWrap = $('#swatches');
@@ -1300,8 +1316,12 @@ async function openPptxBuffer(buf){
     S.mode='pptx'; S.total=t.total; S.page=0;
     fitView(); updatePager(); redraw();
     hideLoad(); toast('عرض '+slides.length+' شريحة');
-    if(issues.length) showPptxNote(issues);
-  }catch(err){ hideLoad(); console.error(err); toast('تعذّر فتح الملف: '+(err.message||err)); }
+    if(issues.length) showPptxAsk(issues,{});
+  }catch(err){
+    hideLoad(); console.error(err);
+    showPptxAsk([], {title:'تعذّرت قراءة هذا العرض', goLabel:'افتح نسخة PDF بدلاً منه',
+      body:'لم يستطع المتصفح قراءة ملف بوربوينت هذا. الحل المضمون: صدّره من بوربوينت إلى PDF (ملف ← تصدير ← إنشاء PDF) ثم افتحه هنا.'});
+  }
 }
 $('#filePptx').onchange=async e=>{ const f=e.target.files[0]; if(!f) return; window.__mediaName=f.name; await openPptxBuffer(await f.arrayBuffer()); e.target.value=''; };
 
