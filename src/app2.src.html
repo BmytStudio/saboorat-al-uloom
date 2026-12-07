@@ -169,6 +169,24 @@ label.chk{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--m
 .ov .big{font-size:clamp(38px,11vw,132px);font-weight:800;line-height:1.15;letter-spacing:-.5px;padding:0 6vw}
 .ov .sub{font-size:clamp(13px,2vw,20px);opacity:.82;margin-top:14px}
 .ov .close{position:absolute;top:18px;left:18px;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:18px}
+.ov .tools{position:absolute;top:14px;left:14px;display:flex;gap:8px;z-index:2}
+.ov .tbtn{width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.2);display:grid;place-items:center;font-size:19px;color:#fff;border:0;cursor:pointer;font-family:inherit;line-height:1}
+.ov .tbtn:hover{background:rgba(255,255,255,.32)}
+.ov .sigbody{display:block}
+/* وضع مصغّر: بطاقة في الطرف العلوي الأيسر */
+.ov.mini{inset:auto;top:12px;left:12px;width:min(46vw,560px);padding:16px 20px 18px;border-radius:20px;display:block;place-items:initial;text-align:start;cursor:default;box-shadow:0 16px 38px rgba(0,0,0,.38);animation:none;backdrop-filter:blur(2px)}
+.ov.mini .tools{position:static;justify-content:flex-start;margin-bottom:8px}
+.ov.mini .big{font-size:clamp(26px,4.2vw,52px);padding:0;line-height:1.1}
+.ov.mini .sub{font-size:clamp(12px,1.4vw,17px);margin-top:6px}
+@media(max-width:860px){.ov.mini{width:min(84vw,520px);top:8px;left:8px}}
+/* بطاقة مخصصة */
+.ov .custom{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.ov .custom input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.12);color:#fff;font-family:inherit;font-size:17px}
+.ov .custom input::placeholder{color:rgba(255,255,255,.6)}
+.ov .swatches{display:flex;gap:8px;flex-wrap:wrap}
+.ov .sw{width:38px;height:38px;border-radius:10px;border:2px solid transparent;cursor:pointer}
+.ov .sw.on{border-color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.35)}
+.ov .custom button{padding:12px;border-radius:12px;border:0;background:#fff;color:#132029;font-family:inherit;font-weight:700;font-size:16px;cursor:pointer}
 .grpbox{background:rgba(255,255,255,.1);border-radius:24px;padding:22px;max-width:min(92vw,980px);width:100%}
 .grpbox h3{margin:0 0 16px;font-size:clamp(18px,3vw,26px);font-weight:700}
 .grps{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;text-align:right}
@@ -268,8 +286,22 @@ body.focus #viewport{border-radius:0;box-shadow:none}
 #quickPen .qp-sizes i{display:block;border-radius:50%;background:#8792A0}
 #quickPen .qp-sizes button.active i{background:var(--accent)}
 
-.calc-out{margin-top:12px;font-size:34px;font-weight:700;text-align:center;direction:ltr;color:#9AA3AD;min-height:48px}
+.calc-out{margin-top:8px;font-size:30px;font-weight:700;text-align:left;direction:ltr;color:#9AA3AD;min-height:42px;overflow-x:auto;white-space:nowrap}
 .calc-out.on{color:var(--accent)}
+.calc-disp{background:#F5F7F9;border:1px solid #E3E7EB;border-radius:14px;padding:10px 12px;margin-bottom:10px}
+.calc-disp .field{background:#fff;border:1px solid #E3E7EB;margin:0;width:100%;box-sizing:border-box;display:block}
+.calc-mem{font-size:11px;color:#7B8794;direction:ltr;text-align:left;margin-top:6px;display:flex;gap:8px;align-items:center}
+.calc-mem b{color:var(--accent);font-weight:700}
+.calc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;direction:ltr}
+.calc-grid button{height:46px;border:1px solid #E3E7EB;background:#fff;border-radius:11px;font:inherit;font-size:19px;font-weight:600;cursor:pointer;color:#1F2733;display:grid;place-items:center}
+.calc-grid button:active{transform:translateY(1px)}
+.calc-grid button.op{background:#EEF6F7;color:#0E7C86;border-color:#D6E9EB}
+.calc-grid button.fn{background:#F5F7F9;color:#48525E;font-size:16px}
+.calc-grid button.eq{background:#0E7C86;color:#fff;border-color:#0E7C86;font-size:22px}
+.calc-grid button.zero{grid-column:span 1}
+.calc-memrow{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px;direction:ltr}
+.calc-memrow button{height:38px;border:1px solid #E3E7EB;background:#FFF8E8;color:#8A6413;border-radius:10px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.calc-mc{margin-top:6px;border:0;background:none;color:#7B8794;font:inherit;font-size:11px;cursor:pointer;text-decoration:underline;padding:0}
 .ph{display:grid;place-items:center;width:100%;height:100%;color:#8C97A3;font-size:20px;background:#FBF9F4}
 
 /* ---------- stepper ---------- */
@@ -550,7 +582,7 @@ body.focus #viewport{border-radius:0;box-shadow:none}
 
   <button class="dock-card" id="hwCard">
     <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#C2455E" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M6 16l8.5-8.5a2 2 0 0 1 3 3L9 19l-4 1z"/><path d="M14 6l4 4"/></svg>
-    <div style="text-align:right"><div class="lbl">كتابة</div><div class="val" style="font-size:14px">تعرّف</div></div>
+    <div style="text-align:right"><div class="lbl">كتابة</div><div class="val" style="font-size:14px">نص</div></div>
   </button>
 
   <button class="dock-card" id="iconsCard">
@@ -644,12 +676,26 @@ body.focus #viewport{border-radius:0;box-shadow:none}
   <div class="note">المعايرة: اضغط «معايرة» واتكلم بصوتك العادي ٣ ثوانٍ. بعده يرتفع اللون لما تتداخل أصوات الطلاب.</div>
 </div>
 
-<div class="panel" id="calcPanel" hidden style="left:640px">
+<div class="panel" id="calcPanel" hidden style="left:640px;width:344px">
   <h4>الحاسبة <button class="x" data-close>✕</button></h4>
-  <label class="chk" style="margin-bottom:10px"><input type="checkbox" id="calcOn"> وضع الحاسبة (يحسب آلياً)</label>
-  <input class="field" id="calcExpr" inputmode="text" placeholder="10×2+5" style="font-size:17px;text-align:center;direction:ltr">
-  <div class="calc-out" id="calcOut">=</div>
-  <div class="note">أطفئ الوضع لتكتب الأرقام مع الطلاب بلا نتيجة، ثم أطفئ/أشعل للكشف.</div>
+  <div class="calc-disp">
+    <input class="field" id="calcExpr" inputmode="text" placeholder="10×2+5" style="font-size:17px;text-align:left;direction:ltr">
+    <div class="calc-out on" id="calcOut">0</div>
+    <div class="calc-mem"><span>الذاكرة</span><b id="calcMemVal">—</b><button class="calc-mc" id="calcMC">مسح الذاكرة</button>
+      <label class="chk" style="margin-inline-start:auto;font-size:11px"><input type="checkbox" id="calcOn" checked> إظهار النتيجة</label></div>
+  </div>
+  <div class="calc-grid">
+    <button class="fn" data-k="C">C</button><button class="fn" data-k="back">⌫</button><button class="fn" data-k="(">(</button><button class="fn" data-k=")">)</button>
+    <button class="fn" data-k="sq">x²</button><button class="fn" data-k="sqrt">√</button><button class="fn" data-k="pct">%</button><button class="fn" data-k="frac">كسر</button>
+    <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button class="op" data-k="÷">÷</button>
+    <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button class="op" data-k="×">×</button>
+    <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button class="op" data-k="−">−</button>
+    <button data-k="0">0</button><button data-k=".">.</button><button class="op" data-k="+">+</button><button class="eq" data-k="=">=</button>
+  </div>
+  <div class="calc-memrow">
+    <button data-k="m+">M+</button><button data-k="m-">M−</button><button data-k="mr">MR</button>
+  </div>
+  <div class="note">اكتب مباشرة أو اضغط الأزرار · √ وx² والأقواس والنسبة · «كسر» يحوّل بين 0.75 و3/4.</div>
 </div>
 
 <div class="panel" id="filePanel" hidden style="left:800px">
@@ -1489,23 +1535,110 @@ function drawSpot(){
 function toLatinDigits(s){
   return String(s).replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-0x0660)).replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-0x06F0));
 }
-function evalExpr(raw){
-  let s=toLatinDigits(raw).replace(/[×xX✕]/g,'*').replace(/[÷]/g,'/').replace(/[−–—]/g,'-').replace(/،/g,'.').replace(/\s+/g,'');
-  if(!s || !/^[-+*/().%\d]+$/.test(s)) return null;
-  try{ const v=Function('"use strict";return ('+s+')')(); return (typeof v==='number'&&isFinite(v))?v:null; }catch(e){ return null; }
+function calcNorm(raw){
+  return toLatinDigits(raw).replace(/[×xX✕]/g,'*').replace(/[÷]/g,'/')
+    .replace(/[−–—]/g,'-').replace(/،/g,'.').replace(/\s+/g,'')
+    .replace(/√/g,'√');
+}
+/* محلل تعبيرات آمن: + − × ÷ ^ % √ وأقواس */
+function calcEval(raw){
+  let s=calcNorm(raw);
+  if(!s) return null;
+  s=s.replace(/(\d|\))(?=[(√])/g,'$1*');            // ضرب ضمني: 2(3) و2√9
+  let bal=0; for(const ch of s){ if(ch==='(') bal++; else if(ch===')') bal--; }
+  if(bal>0) s+=')'.repeat(bal);
+  let i=0;
+  const peek=()=>s[i];
+  const num=()=>{ const m=/^\d*\.?\d+(?:[eE][-+]?\d+)?/.exec(s.slice(i)); if(!m) return null; i+=m[0].length; return parseFloat(m[0]); };
+  function primary(){
+    if(peek()==='('){ i++; const v=expr(); if(peek()===')') i++; return v; }
+    if(peek()==='√'){ i++; return Math.sqrt(unary()); }
+    const n=num(); if(n==null) throw 0; return n;
+  }
+  function postfix(){ let v=primary(); while(peek()==='%'){ i++; v=v/100; } return v; }
+  function power(){ const b=postfix(); if(peek()==='^'){ i++; return Math.pow(b, unary()); } return b; }
+  function unary(){ if(peek()==='-'){ i++; return -unary(); } if(peek()==='+'){ i++; return unary(); } return power(); }
+  function term(){ let v=unary(); while(peek()==='*'||peek()==='/'){ const o=peek(); i++; const r=unary(); v = o==='*'? v*r : v/r; } return v; }
+  function expr(){ let v=term(); while(peek()==='+'||peek()==='-'){ const o=peek(); i++; const r=term(); v = o==='+'? v+r : v-r; } return v; }
+  try{ const v=expr(); if(i!==s.length) return null; return (typeof v==='number'&&isFinite(v))?v:null; }catch(e){ return null; }
+}
+function calcFmt(v){
+  if(v==null) return '—';
+  if(Number.isInteger(v)) return String(v);
+  const r=Math.round(v*1e10)/1e10;
+  return String(r);
+}
+/* تحويل عشري ↔ كسر (تقريب بالكسور المستمرة) */
+function calcToFraction(x){
+  if(!isFinite(x)) return null;
+  if(Number.isInteger(x)) return String(x);
+  const sign=x<0?-1:1; let v=Math.abs(x);
+  let h1=1,h0=0,k1=0,k0=1,b=v;
+  for(let i=0;i<40;i++){
+    const a=Math.floor(b);
+    let h2=a*h1+h0, k2=a*k1+k0;
+    if(k2>10000) break;
+    h0=h1;h1=h2;k0=k1;k1=k2;
+    if(Math.abs(v-h1/k1)<1e-10) break;
+    const fr=b-a; if(fr<1e-12) break; b=1/fr;
+  }
+  if(k1===1) return calcFmt(x);
+  return (sign<0?'-':'')+h1+'/'+k1;
+}
+const CALC={ mem:0, last:null };
+function calcSetExpr(t){ $('#calcExpr').value=t; paintCalc(); }
+function calcInsert(t){
+  const inp=$('#calcExpr'); const st=inp.selectionStart ?? inp.value.length, en=inp.selectionEnd ?? st;
+  inp.value = inp.value.slice(0,st) + t + inp.value.slice(en);
+  const p=st+t.length; inp.setSelectionRange(p,p); inp.focus(); paintCalc();
 }
 function paintCalc(){
   const expr=$('#calcExpr').value;
   const on=$('#calcOn').checked;
-  $('#calcOut').textContent = on ? (evalExpr(expr) ?? '—') : '=';
-  $('#calcOut').className = 'calc-out' + (on?' on':'');
+  const v=calcEval(expr);
+  CALC.last=v;
+  const out=$('#calcOut');
+  out.textContent = on ? (expr.trim()? calcFmt(v) : '0') : '—';
+  out.className='calc-out'+(on&&v!=null?' on':'');
+  $('#calcMemVal').textContent = Number.isFinite(CALC.mem)? calcFmt(CALC.mem) : '—';
 }
-$('#calcCard').onclick=()=>{ togglePanel('#calcPanel'); paintCalc(); };
+function calcAction(k){
+  const inp=$('#calcExpr');
+  if(k==='C'){ calcSetExpr(''); return; }
+  if(k==='back'){ const st=inp.selectionStart??inp.value.length; if(st>0){ inp.value=inp.value.slice(0,st-1)+inp.value.slice(inp.selectionEnd??st); inp.setSelectionRange(st-1,st-1);} paintCalc(); inp.focus(); return; }
+  if(k==='='){ const v=calcEval(inp.value); if(v==null){ toast('تعبير غير مكتمل'); return; } calcSetExpr(calcFmt(v)); return; }
+  if(k==='sq'){ calcInsert('^2'); return; }
+  if(k==='sqrt'){ calcInsert('√('); return; }
+  if(k==='pct'){ calcInsert('%'); return; }
+  if(k==='frac'){ calcFraction(); return; }
+  if(k==='m+'||k==='m-'){
+    const v=calcEval(inp.value); if(v==null){ toast('لا نتيجة لحفظها'); return; }
+    CALC.mem += (k==='m+'? v : -v); paintCalc(); toast('الذاكرة: '+calcFmt(CALC.mem)); return;
+  }
+  if(k==='mr'){ calcInsert(calcFmt(CALC.mem||0)); return; }
+  calcInsert(k);
+}
+function calcFraction(){
+  const e=$('#calcExpr').value.trim();
+  const m=e.match(/^(-?\d+(?:\.\d+)?)\s*\/\s*(-?\d+(?:\.\d+)?)$/);
+  if(m){ calcSetExpr(calcFmt(parseFloat(m[1])/parseFloat(m[2]))); return; }
+  const v=calcEval(e); if(v==null){ toast('احسب رقماً أولاً'); return; }
+  const fr=calcToFraction(v);
+  if(!fr){ toast('لا كسر مطابق'); return; }
+  calcSetExpr(fr);
+}
+$('#calcCard').onclick=()=>{ togglePanel('#calcPanel'); paintCalc(); $('#calcExpr').focus(); };
 $('#fileCard').onclick=()=>togglePanel('#filePanel');
 $('#expPng').onclick=exportPagePng;
 $('#expPdf').onclick=exportAllPdf;
 $('#calcOn').onchange=paintCalc;
 $('#calcExpr').oninput=paintCalc;
+$('#calcExpr').addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); calcAction('='); } });
+$('#calcMC').onclick=()=>{ CALC.mem=0; paintCalc(); };
+$('#calcPanel').addEventListener('click', e=>{
+  const b=e.target.closest('[data-k]'); if(!b) return;
+  e.preventDefault(); calcAction(b.dataset.k);
+});
 
 /* ================= تصدير ================= */
 function strokePath(ctx,st){
@@ -1904,18 +2037,58 @@ const SIGNALS=[
 ];
 const sigView=$('#sigView');
 function openSignals(){
+  let saved={}; try{ saved=JSON.parse(localStorage.getItem('sci-sig-custom')||'{}'); }catch(_){}
+  SIG_COLORS.__pick = saved.bg || SIG_COLORS[0].n;
   sigView.innerHTML=`<div class="grpbox" style="background:rgba(255,255,255,.08);max-width:720px">
     <h3>إشارة للصف</h3>
     <div class="grps">${SIGNALS.map((x,i)=>`<button class="grp" data-i="${i}" style="text-align:center;font-weight:700;font-size:19px;padding:24px 10px">${x.t}</button>`).join('')}</div>
+    <div class="custom">
+      <input id="sigText" placeholder="أو اكتب بطاقتك بنفسك…" maxlength="60" value="${escapeHtml(saved.t||'')}">
+      <div class="swatches">${SIG_COLORS.map(c=>`<button class="sw ${c.n===SIG_COLORS.__pick?'on':''}" data-c="${c.n}" title="${c.n}" style="background:${c.bg}"></button>`).join('')}</div>
+      <button id="sigGo">اعرض البطاقة</button>
+    </div>
     <div class="sub" style="margin-top:16px">اضغط في أي مكان للإغلاق</div></div>`;
   sigView.style.background='rgba(20,26,34,.9)';
   sigView.hidden=false;
+  sigView.classList.remove('mini');
+  $('#sigText').onclick=ev=>ev.stopPropagation();
+  sigView.querySelectorAll('.sw').forEach(b=>b.onclick=ev=>{ ev.stopPropagation();
+    SIG_COLORS.__pick=b.dataset.c;
+    sigView.querySelectorAll('.sw').forEach(x=>x.classList.toggle('on',x===b));
+  });
+  $('#sigGo').onclick=ev=>{ ev.stopPropagation(); showCustomSignal(); };
+}
+const SIG_COLORS=[
+  {n:'فيروزي', bg:'linear-gradient(150deg,#0F7A84,#0A4E57)'},
+  {n:'كهرماني', bg:'linear-gradient(150deg,#D89A2F,#A96F12)'},
+  {n:'بنفسجي', bg:'linear-gradient(150deg,#5B5BD6,#38389B)'},
+  {n:'أخضر', bg:'linear-gradient(150deg,#2E8B57,#1C5E3A)'},
+  {n:'أحمر', bg:'linear-gradient(150deg,#C0392B,#7B2418)'},
+  {n:'رمادي', bg:'linear-gradient(150deg,#4A5568,#2D3748)'}
+];
+let sigMini=false;
+function renderSignalCard(x){
+  sigView.innerHTML=
+    `<div class="tools"><button class="tbtn" id="sigMin" title="${sigMini?'ملء الشاشة':'تصغير إلى الزاوية'}">${sigMini?'⤢':'⤡'}</button>`+
+    `<button class="tbtn" id="sigX" title="إغلاق">✕</button></div>`+
+    `<div class="sigbody"><div class="big">${escapeHtml(x.t)}</div>${x.s?`<div class="sub">${escapeHtml(x.s)}</div>`:''}</div>`;
+  sigView.style.background=x.bg;
+  sigView.hidden=false;
+  sigView.classList.toggle('mini', sigMini);
+  $('#sigMin').onclick=ev=>{ ev.stopPropagation(); sigMini=!sigMini; sigView.classList.toggle('mini',sigMini);
+    $('#sigMin').textContent=sigMini?'⤢':'⤡'; $('#sigMin').title=sigMini?'ملء الشاشة':'تصغير إلى الزاوية'; };
+  $('#sigX').onclick=ev=>{ ev.stopPropagation(); sigView.hidden=true; sigView.classList.remove('mini'); sigMini=false; };
 }
 function showSignal(i){
   const x=SIGNALS[i];
-  sigView.innerHTML=`<div class="close">✕</div><div><div class="big">${x.t}</div><div class="sub">${x.s}</div></div>`;
-  sigView.style.background=x.bg;
-  sigView.hidden=false;
+  renderSignalCard(x);
+}
+function showCustomSignal(){
+  const t=($('#sigText')?.value||'').trim();
+  if(!t){ toast('اكتب نص البطاقة أولاً'); return; }
+  const bg=(SIG_COLORS.find(c=>c.n===SIG_COLORS.__pick)||SIG_COLORS[0]).bg;
+  try{ localStorage.setItem('sci-sig-custom', JSON.stringify({t,bg:SIG_COLORS.__pick||SIG_COLORS[0].n})); }catch(_){}
+  renderSignalCard({t, s:'', bg});
 }
 $('#sigCard').onclick=openSignals;
 
@@ -1945,6 +2118,8 @@ $('#grpCard').onclick=openGroups;
 sigView.addEventListener('click', e=>{
   const g=e.target.closest('[data-k]'); if(g){ buildGroups(+g.dataset.k); return; }
   const s=e.target.closest('[data-i]'); if(s){ showSignal(+s.dataset.i); return; }
+  if(e.target.closest('.tools')||e.target.closest('.custom')) return;
+  if(sigView.classList.contains('mini')) return;   // المصغّرة تُغلق بزر ✕ فقط
   sigView.hidden=true;
 });
 
@@ -2323,7 +2498,9 @@ hwCv.addEventListener('pointermove', e=>{
   e.preventDefault();
 });
 hwCv.addEventListener('pointerup', ()=>{ hwCur=null; });
-$('#hwCard').onclick=()=>{ $('#hwModal').hidden=false; hwReset(); };
+/* تعرّف الكتابة مُلغى مؤقتاً (حتى نجد حلاً مناسباً) — الزر يضيف صندوق نص مباشرة */
+const HW_ENABLED=false;
+$('#hwCard').onclick=()=>{ if(HW_ENABLED){ $('#hwModal').hidden=false; hwReset(); } else { addText('نص'); } };
 $('#hwClose').onclick=()=>{ $('#hwModal').hidden=true; };
 $('#hwClear').onclick=hwReset;
 $('#hwText').onclick=()=>{ $('#hwModal').hidden=true; addText('نص'); };
