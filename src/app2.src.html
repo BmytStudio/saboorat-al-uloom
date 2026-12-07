@@ -850,6 +850,14 @@ function setTool(t){
     $$('.tool[data-tool="ruler"]').forEach(b=>b.classList.toggle('active',R.on));
     drawGrid(); return;
   }
+  if(t==='zone'){
+    if(S.tool==='zone'){
+      S.tool='pen'; setToolUI('pen'); if(typeof labelsSync==='function') labelsSync();
+      toast('أُوقفت إضافة البطاقات'); return;
+    }
+    S.tool='zone'; setToolUI('zone'); if(typeof labelsSync==='function') labelsSync();
+    toast('وضع البطاقات مفعّل — كل نقرة على السبورة تضيف بطاقة، واضغط الزر نفسه للإيقاف'); return;
+  }
   S.tool=t;
   setToolUI(t);
   if($('#hiRow')) $('#hiRow').hidden = (t!=='hi');
@@ -2279,9 +2287,12 @@ zoneGrab.addEventListener('pointermove', e=>{
 zoneGrab.addEventListener('pointerup', e=>{
   if(!zdrag) return;
   const p=w2p(e.clientX,e.clientY);
-  const x=Math.min(p.x,zdrag.x0), y=Math.min(p.y,zdrag.y0), w=Math.abs(p.x-zdrag.x0), h=Math.abs(p.y-zdrag.y0);
+  const x0=zdrag.x0, y0=zdrag.y0;
   zdrag.el.remove(); zdrag=null;
-  if(w<40||h<26){ toast('اسحب مساحة أكبر للمنطقة'); return; }
+  let x=Math.min(p.x,x0), y=Math.min(p.y,y0), w=Math.abs(p.x-x0), h=Math.abs(p.y-y0);
+  const tap = Math.hypot(p.x-x0, p.y-y0) < 12;
+  if(tap){ w=180; h=92; x=x0-90; y=y0-46; }          // نقرة = بطاقة بحجم افتراضي
+  else if(w<40||h<26){ toast('اسحب مساحة أكبر، أو انقر نقرة واحدة لبطاقة جاهزة'); return; }
   askZoneLabel(x,y,w,h);
 });
 
@@ -2299,8 +2310,9 @@ function askZoneLabel(x,y,w,h){
     if(ok){ const v=inp.value.trim(); if(!v){ inp.focus(); return; }
       const t=tab(); t.zones=t.zones||[];
       t.zones.push({id:'z'+Date.now()+Math.random().toString(36).slice(2,5),x,y,w,h,label:v,done:false});
-      d.remove(); setTool('cards'); renderLabels();
-      toast('أضيفت المنطقة — اسحب بطاقتها من الشريط'); return;
+      d.remove(); renderLabels();
+      toast(S.tool==='zone' ? 'أُضيفت البطاقة — انقر مرة أخرى لإضافة غيرها' : 'أضيفت المنطقة — اسحب بطاقتها من الشريط');
+      return;
     }
     d.remove(); renderLabels();
   };
