@@ -354,6 +354,20 @@ body.focus #viewport{border-radius:0;box-shadow:none}
   display:flex;align-items:center;justify-content:center;color:#1F2733;padding:6px}
 #iconsGrid button:hover{border-color:#5B5BD6;background:#F6F6FF}
 #iconsGrid svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- تعرّف الكتابة + صناديق النص ---------- */
+#hwModal{position:fixed;inset:0;z-index:80;background:rgba(10,20,30,.45);display:flex;align-items:center;justify-content:center;padding:12px}
+#hwModal[hidden]{display:none}
+#hwModal .box{background:#fff;border-radius:18px;padding:14px;width:min(94vw,420px);box-shadow:0 24px 60px rgba(0,0,0,.3)}
+#hwCanvas{width:100%;height:220px;border:1px dashed #cfcff0;border-radius:12px;background:#FFFDF8;touch-action:none;display:block}
+.hwres{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;min-height:4px}
+.hwres button{padding:8px 14px;border-radius:10px;border:1px solid #d8d8e0;background:#fff;font:inherit;font-weight:600;cursor:pointer}
+.hwres button:hover{background:#F3F7FB;border-color:#2C7FB8}
+#textsLayer{position:absolute;inset:0;pointer-events:none;z-index:5}
+.tsticker{position:absolute;pointer-events:auto;cursor:grab;color:#1F2733;font-family:inherit;font-weight:700;font-size:24px;
+  line-height:1.35;padding:2px 6px;border:1px dashed transparent;border-radius:8px;white-space:pre-wrap;max-width:70%}
+.tsticker:hover{border-color:#cfcff0}
+.tsticker[contenteditable="true"]{border-color:#5B5BD6;background:#fff;cursor:text;outline:none}
 </style>
 </head>
 <body>
@@ -423,6 +437,25 @@ body.focus #viewport{border-radius:0;box-shadow:none}
   <button id="tabAdd" title="تبويب جديد">+</button>
 </div>
 <div id="cardsTray" hidden></div>
+<div id="hwModal" hidden>
+  <div class="box">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+      <b style="font-size:14px">تعرّف على الكتابة</b>
+      <select id="hwLang" style="margin-inline-start:auto;font:inherit;padding:6px 8px;border-radius:9px;border:1px solid #d8d8e0">
+        <option value="ar">عربي</option><option value="en">English</option>
+      </select>
+      <button id="hwClose" style="border:0;background:none;font-size:18px;cursor:pointer">✕</button>
+    </div>
+    <canvas id="hwCanvas" width="360" height="220"></canvas>
+    <div class="hwres" id="hwRes"></div>
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <button id="hwGo" style="flex:1;padding:10px;border:0;border-radius:10px;background:#2C7FB8;color:#fff;font:inherit;font-weight:700;cursor:pointer">تعرّف</button>
+      <button id="hwClear" style="flex:1;padding:10px;border:1px solid #d8d8e0;border-radius:10px;background:#fff;font:inherit;cursor:pointer">مسح</button>
+      <button id="hwText" style="flex:1;padding:10px;border:1px solid #d8d8e0;border-radius:10px;background:#fff;font:inherit;cursor:pointer">نص فارغ</button>
+    </div>
+    <div style="font-size:11px;color:#8a8578;margin-top:8px;line-height:1.7">التعرّف يحتاج إنترنت (خدمة جوجل). اكتب كلمة واحدة في المرة للدقة، ويمكنك اختيار البديل الصحيح.</div>
+  </div>
+</div>
 <div class="panel" id="iconsPanel" hidden>
   <h4>أيقونات science <button class="x" data-close>✕</button></h4>
   <div id="iconsGrid"></div>
@@ -442,6 +475,7 @@ body.focus #viewport{border-radius:0;box-shadow:none}
       <div id="nodes"></div>
       <div id="labelsLayer"></div>
       <div id="iconsLayer"></div>
+      <div id="textsLayer"></div>
     </div>
     <canvas id="inkCanvas"></canvas>
     <canvas id="laserCanvas"></canvas>
@@ -486,6 +520,11 @@ body.focus #viewport{border-radius:0;box-shadow:none}
   <button class="dock-card" id="grpCard">
     <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#5B5BD6" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M2.5 20a5.5 5.5 0 0 1 11 0"/><path d="M14 20a4 4 0 0 1 7 0"/></svg>
     <div style="text-align:right"><div class="lbl">المجموعات</div><div class="val" style="font-size:14px">توزيع</div></div>
+  </button>
+
+  <button class="dock-card" id="hwCard">
+    <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#C2455E" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M6 16l8.5-8.5a2 2 0 0 1 3 3L9 19l-4 1z"/><path d="M14 6l4 4"/></svg>
+    <div style="text-align:right"><div class="lbl">كتابة</div><div class="val" style="font-size:14px">تعرّف</div></div>
   </button>
 
   <button class="dock-card" id="iconsCard">
@@ -770,7 +809,7 @@ const ICONS={ board:'<path d="M4 4h16v12H4z"/><path d="M8 20h8M12 16v4"/>',
               pptx:'<path d="M4 4h9l7 7v9H4z"/><path d="M13 4v7h7"/>',
               pdf:'<path d="M6 3h8l4 4v14H6z"/><path d="M9 12h6M9 16h4"/>' };
 function newTabObj(kind,name){
-  return { kind, name, view:{x:0,y:0,z:1}, page:0, total:0, strokes:[], nodes:[], links:[], zones:[], icons:[],
+  return { kind, name, view:{x:0,y:0,z:1}, page:0, total:0, strokes:[], nodes:[], links:[], zones:[], icons:[], texts:[],
            layers:[{id:1,name:'طبقة ١',visible:true}], activeLayer:1, layerSeq:2,
            pageEl:null, doc:null, pageW:0, pageH:0, pdfCache:new Map() };
 }
@@ -806,6 +845,7 @@ function activate(i, isNew){
   applyView(); renderNodes();
   if(typeof renderLabels==='function') renderLabels();
   if(typeof renderIcons==='function') renderIcons();
+  if(typeof renderTexts==='function') renderTexts();
   if(isNew) fitView();
   redraw(); drawGrid();
   updatePager(); renderTabs();
@@ -1481,7 +1521,7 @@ function lessonData(){
     v:2, at:new Date().toISOString(), names:S.names,
     tabs:TABS.map(t=>({kind:t.kind,name:t.name,view:t.view,page:t.page,total:t.total,
       pageW:t.pageW,pageH:t.pageH,mediaName:t.mediaName||'',
-      strokes:t.strokes,nodes:t.nodes,links:t.links,zones:t.zones||[],icons:t.icons||[],layers:t.layers,activeLayer:t.activeLayer,layerSeq:t.layerSeq}))
+      strokes:t.strokes,nodes:t.nodes,links:t.links,zones:t.zones||[],icons:t.icons||[],texts:t.texts||[],layers:t.layers,activeLayer:t.activeLayer,layerSeq:t.layerSeq}))
   };
 }
 function saveLesson(){
@@ -1501,7 +1541,7 @@ $('#fileLesson').onchange=async e=>{
     d.tabs.forEach(td=>{
       const t=newTabObj(td.kind,td.name||'درس');
       Object.assign(t,{view:td.view||{x:0,y:0,z:1},page:td.page||0,total:td.total||0,pageW:td.pageW||0,pageH:td.pageH||0,
-        strokes:td.strokes||[],nodes:td.nodes||[],links:td.links||[],zones:td.zones||[],icons:td.icons||[],layers:td.layers||[{id:1,name:'طبقة ١',visible:true}],
+        strokes:td.strokes||[],nodes:td.nodes||[],links:td.links||[],zones:td.zones||[],icons:td.icons||[],texts:td.texts||[],layers:td.layers||[{id:1,name:'طبقة ١',visible:true}],
         activeLayer:td.activeLayer||1,layerSeq:td.layerSeq||2,mediaName:td.mediaName||''});
       addTab(t);
       if(t.kind!=='board'){
@@ -2079,6 +2119,100 @@ iconsHost.addEventListener('dblclick', e=>{
   const t=tab(), ic=(t.icons||[]).find(x=>x.id===el.dataset.id); if(!ic) return;
   ic.s = ic.s>=180 ? 80 : Math.round(ic.s*1.35); renderIcons();
 });
+
+/* ---------- صناديق النص ---------- */
+const textsHost=$('#textsLayer');
+function addText(txt){
+  const t=tab(), v=t.view;
+  const cx=(VW/2-v.x)/v.z, cy=(VH/2-v.y)/v.z;
+  t.texts=t.texts||[];
+  t.texts.push({id:'t'+Date.now()+Math.random().toString(36).slice(2,5), s:txt, x:Math.round(cx-60), y:Math.round(cy-18), fs:24});
+  renderTexts();
+  toast('أُضيف النص — اسحبه أو انقر عليه مرتين لتعديله');
+}
+function renderTexts(){
+  const t=tab(); if(!textsHost) return;
+  textsHost.innerHTML='';
+  (t.texts||[]).forEach(x=>{
+    const d=document.createElement('div');
+    d.className='tsticker'; d.dataset.id=x.id;
+    d.style.left=x.x+'px'; d.style.top=x.y+'px'; d.style.fontSize=(x.fs||24)+'px';
+    d.textContent=x.s;
+    textsHost.appendChild(d);
+  });
+}
+textsHost.addEventListener('pointerdown', e=>{
+  const el=e.target.closest('.tsticker'); if(!el) return;
+  if(el.getAttribute('contenteditable')==='true') return;
+  const t=tab(), x=(t.texts||[]).find(v=>v.id===el.dataset.id); if(!x) return;
+  const s={mx:e.clientX,my:e.clientY,x:x.x,y:x.y};
+  const mv=ev=>{ const z=tab().view.z; x.x=s.x+(ev.clientX-s.mx)/z; x.y=s.y+(ev.clientY-s.my)/z;
+    el.style.left=x.x+'px'; el.style.top=x.y+'px'; };
+  const up=()=>{ document.removeEventListener('pointermove',mv); document.removeEventListener('pointerup',up); };
+  document.addEventListener('pointermove',mv); document.addEventListener('pointerup',up);
+  e.stopPropagation(); e.preventDefault();
+});
+textsHost.addEventListener('dblclick', e=>{
+  const el=e.target.closest('.tsticker'); if(!el) return;
+  const t=tab(), x=(t.texts||[]).find(v=>v.id===el.dataset.id); if(!x) return;
+  el.setAttribute('contenteditable','true'); el.focus();
+  const sel=window.getSelection(), r=document.createRange(); r.selectNodeContents(el); sel.removeAllRanges(); sel.addRange(r);
+  const done=()=>{ x.s=el.textContent.trim()||'نص'; el.textContent=x.s; el.removeAttribute('contenteditable'); };
+  el.addEventListener('blur',done,{once:true});
+});
+
+/* ---------- تعرّف الكتابة (خدمة حبر جوجل المجانية) ---------- */
+const hwCv=$('#hwCanvas'), hwCtx=hwCv.getContext('2d');
+let hwStrokes=[], hwCur=null;
+function hwReset(){ hwStrokes=[]; hwCur=null; hwCtx.clearRect(0,0,hwCv.width,hwCv.height); $('#hwRes').innerHTML=''; }
+function hwPos(e){
+  const r=hwCv.getBoundingClientRect();
+  return [Math.round((e.clientX-r.left)*hwCv.width/r.width), Math.round((e.clientY-r.top)*hwCv.height/r.height), Math.round(performance.now()/10)];
+}
+hwCv.addEventListener('pointerdown', e=>{
+  const p=hwPos(e); hwCur=[p]; hwStrokes.push(hwCur);
+  hwCtx.strokeStyle='#1F2733'; hwCtx.lineWidth=2.6; hwCtx.lineCap='round'; hwCtx.lineJoin='round';
+  hwCtx.beginPath(); hwCtx.moveTo(p[0],p[1]);
+  try{ hwCv.setPointerCapture(e.pointerId); }catch(_){}
+  e.preventDefault();
+});
+hwCv.addEventListener('pointermove', e=>{
+  if(!hwCur) return;
+  const p=hwPos(e); hwCur.push(p); hwCtx.lineTo(p[0],p[1]); hwCtx.stroke();
+  e.preventDefault();
+});
+hwCv.addEventListener('pointerup', ()=>{ hwCur=null; });
+$('#hwCard').onclick=()=>{ $('#hwModal').hidden=false; hwReset(); };
+$('#hwClose').onclick=()=>{ $('#hwModal').hidden=true; };
+$('#hwClear').onclick=hwReset;
+$('#hwText').onclick=()=>{ $('#hwModal').hidden=true; addText('نص'); };
+async function hwRecognize(){
+  if(!hwStrokes.length){ toast('اكتب كلمة في المربع أولاً'); return; }
+  const lang=$('#hwLang').value || 'ar';
+  const body={input_type:'0',requests:[{language:lang,writing_guide:{width:hwCv.width,height:hwCv.height},
+    ink:hwStrokes.map(s=>s.map(p=>[p[0],p[1],p[2]]))}]};
+  const btn=$('#hwGo'); btn.disabled=true; btn.textContent='…';
+  try{
+    const r=await fetch('https://inputtools.google.com/request?itc='+lang+'-t-i0-handwrit&app=demopage',
+      {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const d=await r.json();
+    let cands=(d && d[0]==='SUCCESS' && d[1] && d[1][0] && d[1][0][1]) ? d[1][0][1] : [];
+    const keep = lang==='ar' ? /[\u0600-\u06FF]/ : /[A-Za-z]/;
+    const clean = cands.filter(x=>keep.test(x));
+    if(clean.length) cands = clean.concat(cands.filter(x=>!keep.test(x)));
+    const res=$('#hwRes'); res.innerHTML='';
+    if(!cands.length){ res.innerHTML='<span style="color:#8a8578;font-size:12px">لم أتعرّف — جرّب كتابة أوضح أو كلمة واحدة</span>'; }
+    cands.slice(0,8).forEach(txt=>{
+      const b=document.createElement('button'); b.textContent=txt;
+      b.onclick=()=>{ $('#hwModal').hidden=true; addText(txt); };
+      res.appendChild(b);
+    });
+  }catch(err){
+    console.error(err); toast('التعرّف يحتاج إنترنت — لم يصل الرد');
+  }
+  btn.disabled=false; btn.textContent='تعرّف';
+}
+$('#hwGo').onclick=hwRecognize;
 
 /* ---------- lazy libs ( مضغوطة داخل الملف · تُفكّ عند أول فتح ) ---------- */
 async function libBytes(id){
