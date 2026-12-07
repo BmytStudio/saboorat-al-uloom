@@ -100,6 +100,11 @@ header{
 .sz.active i{background:var(--accent)}
 
 /* ---------- dock ---------- */
+/* شفافية الهايلايتر */
+.hirow{grid-column:1/-1;display:flex;align-items:center;gap:7px;padding-top:7px;border-top:1px solid var(--line);font-size:11px;color:#5A6472}
+.hirow[hidden]{display:none}
+.hirow input{flex:1;min-width:0;accent-color:var(--accent);height:18px}
+.hirow b{font-size:11px;font-weight:600;color:#3C4653;min-width:30px;text-align:end;direction:ltr}
 #dock::-webkit-scrollbar{display:none}
 #dock{position:absolute;left:12px;right:12px;bottom:10px;height:74px;z-index:16;display:flex;align-items:center;gap:8px;overflow-x:auto;scrollbar-width:none;
   padding:0 10px;background:rgba(255,255,255,.86);border:1px solid rgba(255,255,255,.9);border-radius:20px;
@@ -205,14 +210,10 @@ body.focus #viewport{border-radius:0;box-shadow:none}
 #tabMenu{position:fixed;z-index:60;background:#fff;border-radius:14px;box-shadow:0 14px 34px rgba(31,39,51,.18);padding:6px;display:flex;flex-direction:column;gap:2px}
 #pptxAsk{position:fixed;inset:0;z-index:75;background:rgba(16,24,34,.42);display:grid;place-items:center;padding:16px}
 #pptxAsk[hidden]{display:none}
-#pptxAsk .box{background:#fff;border-radius:20px;padding:16px;width:min(94vw,460px);box-shadow:0 24px 60px rgba(16,24,34,.3);text-align:start}
-#pptxAsk h3{font-size:15.5px;margin-bottom:6px;color:#1F2733}
-#pptxAsk p{font-size:13px;line-height:1.85;color:#5A6472;margin-bottom:10px}
-#pptxAsk ul{font-size:12.5px;line-height:1.9;color:#8A6A1E;background:#FFF8E8;border:1px solid #EFD9A8;border-radius:12px;padding:8px 14px;margin-bottom:12px}
-#pptxAsk .acts{display:flex;gap:8px}
-#pptxAsk .acts button{flex:1;padding:11px;border-radius:12px;font:inherit;font-weight:700;cursor:pointer;border:1px solid #E4DFD4;background:#fff}
-#pptxAsk .acts .go{background:#0E7C86;color:#fff;border-color:transparent}
-#pptxAsk small{display:block;font-size:11px;color:#98A1AC;margin-top:9px;line-height:1.7}
+#pptxAsk .box{background:#fff;border-radius:20px;padding:18px;width:min(94vw,420px);box-shadow:0 24px 60px rgba(16,24,34,.3);text-align:center}
+#pptxAsk h3{font-size:16px;margin-bottom:8px;color:#1F2733}
+#pptxAsk p{font-size:13px;line-height:1.9;color:#5A6472;margin-bottom:14px}
+#pptxAsk .acts button{width:100%;padding:12px;border-radius:12px;font:inherit;font-weight:700;cursor:pointer;border:0;background:#0E7C86;color:#fff}
 #tabMenu button{padding:9px 14px;border-radius:9px;font-size:13px;text-align:right}
 #tabMenu button:hover{background:#F4F2EC}
 
@@ -441,6 +442,11 @@ body.focus #viewport{border-radius:0;box-shadow:none}
     <div id="swatches" style="display:contents"></div>
     <div class="sizes" id="sizes"></div>
   </div>
+  <div class="hirow" id="hiRow" hidden>
+    <span>شفافية</span>
+    <input id="hiA" type="range" min="3" max="45" step="1" aria-label="شفافية الهايلايتر">
+    <b id="hiVal">10%</b>
+  </div>
 </div>
 
 <div id="tabs">
@@ -474,14 +480,9 @@ body.focus #viewport{border-radius:0;box-shadow:none}
 </div>
 <div id="pptxAsk" hidden>
   <div class="box">
-    <h3 id="pptxAskTitle">هذا العرض فيه عناصر لا يعرضها المتصفح</h3>
-    <p id="pptxAskTx"></p>
-    <ul id="pptxAskList"></ul>
-    <div class="acts">
-      <button class="go" id="pptxAskGo">حوّل إلى PDF الآن</button>
-      <button id="pptxAskNo">لا، تابع كما هو</button>
-    </div>
-    <small>«حوّل إلى PDF» يفتح لك اختيار ملف البي دي إف بعد تصديره من بوربوينت، لأن التحويل الحقيقي يجري داخل بوربوينت نفسه — المتصفح لا يستطيع تحويل عروض بوربوينت.</small>
+    <h3>فشل التعامل مع بعض الكائنات</h3>
+    <p>يمكنك إظهارها بشكل سليم عبر تحويل الملف من بوربوينت إلى PDF.</p>
+    <div class="acts"><button id="pptxAskOk">استمرار</button></div>
   </div>
 </div>
 
@@ -749,19 +750,28 @@ function pptxIssues(buf){
   if(bytesHave(u8,'ppt/diagrams/')) out.push('رسومات تخطيطية (SmartArt) تظهر مبسطة');
   return out;
 }
-function showPptxAsk(items, opts){
+function showPptxAsk(){
   const box=$('#pptxAsk'); if(!box) return;
-  const o=opts||{};
-  $('#pptxAskTitle').textContent=o.title||'هذا العرض فيه عناصر لا يعرضها المتصفح';
-  $('#pptxAskTx').textContent=o.body||'بدّلنا العرض كما هو، لكن هذه العناصر قد تظهر ناقصة أو مختلفة:';
-  const ul=$('#pptxAskList'); ul.innerHTML='';
-  (items||[]).forEach(x=>{ const li=document.createElement('li'); li.textContent=x; ul.appendChild(li); });
-  ul.hidden=!(items&&items.length);
-  $('#pptxAskGo').textContent=o.goLabel||'حوّل إلى PDF الآن';
   box.hidden=false;
 }
-$('#pptxAskNo').onclick=()=>{ $('#pptxAsk').hidden=true; };
-$('#pptxAskGo').onclick=()=>{ $('#pptxAsk').hidden=true; $('#filePdf').click(); };
+$('#pptxAskOk').onclick=()=>{ $('#pptxAsk').hidden=true; };
+
+/* ---------- شفافية الهايلايتر ---------- */
+S.hiA = (()=>{ const v=parseFloat(localStorage.getItem('sci-hiA')||''); return (v>0.02&&v<0.6)?v:0.10; })();
+(function hiSlider(){
+  const inp=$('#hiA'), lab=$('#hiVal');
+  const paint=()=>{ inp.value=Math.round(S.hiA*100); lab.textContent=Math.round(S.hiA*100)+'%'; };
+  paint();
+  inp.addEventListener('input', ()=>{
+    S.hiA = Math.max(0.03, Math.min(0.45, (+inp.value)/100));
+    lab.textContent=Math.round(S.hiA*100)+'%';
+    try{ localStorage.setItem('sci-hiA', String(S.hiA)); }catch(_){}
+    const t=tab(); if(!t) return;
+    let touched=false;
+    (t.strokes||[]).forEach(st=>{ if(st.t==='hi'){ st.ha=S.hiA; touched=true; } });
+    if(touched) redraw();
+  });
+})();
 
 /* ---------- palette ---------- */
 const swWrap = $('#swatches');
@@ -787,13 +797,16 @@ function setTool(t){
     return;
   }
   if(t==='ruler'){
-    S.ruler.on=!S.ruler.on;
-    $$('.tool[data-tool="ruler"]').forEach(b=>b.classList.toggle('active',S.ruler.on));
-    if(S.ruler.on){ toast('المسطرة ظاهرة — اسحبها من شريطها، والقلم يرسم على حافتها'); }
+    const R=S.ruler;
+    if(!R.on){ R.on=true; R.axis='h'; centerRuler(); toast('مسطرة أفقية — اضغط الزر مرة أخرى للمسطرة الطولية'); }
+    else if(R.axis==='h'){ R.axis='v'; centerRuler(); toast('مسطرة طولية — اضغط الزر مرة أخرى لإخفائها'); }
+    else { R.on=false; toast('أُخفيت المسطرة'); }
+    $$('.tool[data-tool="ruler"]').forEach(b=>b.classList.toggle('active',R.on));
     drawGrid(); return;
   }
   S.tool=t;
   setToolUI(t);
+  if($('#hiRow')) $('#hiRow').hidden = (t!=='hi');
   if(typeof labelsSync==='function') labelsSync();
   if($('#quickPen') && !$('#quickPen').hidden) buildQuickPen();
 }
@@ -969,7 +982,7 @@ function setWorld(ctx){
 }
 function styleFor(st,ctx){
   ctx.lineJoin='round'; ctx.lineCap='round';
-  ctx.globalAlpha = st.t==='hi' ? 0.14 : (st.t==='brush'? .92 : 1);
+  ctx.globalAlpha = st.t==='hi' ? (st.ha!=null ? st.ha : (S.hiA||0.10)) : (st.t==='brush'? .92 : 1);
   ctx.strokeStyle = st.t==='erase' ? '#000' : st.c;
   ctx.globalCompositeOperation = st.t==='erase' ? 'destination-out' : 'source-over';
   if(st.t==='brush'){ ctx.shadowColor=st.c; ctx.shadowBlur=Math.max(1.5,st.s*0.5); } else { ctx.shadowBlur=0; }
@@ -987,6 +1000,22 @@ function segment(ctx, st, a, b){
 function dot(ctx,st,p){
   const r=(st.t==='hi'?st.s*2.7:st.t==='erase'?st.s*2:st.s*(0.35+0.95*p[2]))/2;
   ctx.beginPath(); ctx.arc(p[0],p[1],Math.max(.6,r),0,7); ctx.fillStyle=st.c; ctx.fill();
+}
+
+/* الهايلايتر: مسار واحد بشفافية موحّدة (لا تتراكم عند التقاطعات) */
+function hiStroke(ctx,st){
+  const pts=st.pts||[];
+  if(!pts.length) return;
+  if(pts.length===1){ const r=Math.max(.6, st.s*2.7/2); ctx.beginPath(); ctx.arc(pts[0][0],pts[0][1],r,0,7); ctx.fillStyle=st.c; ctx.fill(); return; }
+  ctx.lineWidth=Math.max(0.5, st.s*5);
+  ctx.beginPath(); ctx.moveTo(pts[0][0],pts[0][1]);
+  for(let i=1;i<pts.length-1;i++){
+    const mx=(pts[i][0]+pts[i+1][0])/2, my=(pts[i][1]+pts[i+1][1])/2;
+    ctx.quadraticCurveTo(pts[i][0],pts[i][1],mx,my);
+  }
+  const last=pts[pts.length-1];
+  ctx.lineTo(last[0],last[1]);
+  ctx.stroke();
 }
 function drawShape(ctx,st){
   const a=st.pts[0], b=st.pts[1]||st.pts[0];
@@ -1034,6 +1063,7 @@ function redraw(){
       any=true;
       if(st.t==='shape'){ drawShape(tx,st); continue; }
       styleFor(st,tx);
+      if(st.t==='hi'){ hiStroke(tx,st); continue; }
       if(st.pts.length===1){ dot(tx,st,st.pts[0]); continue; }
       for(let i=1;i<st.pts.length;i++) segment(tx,st,st.pts[i-1],st.pts[i]);
     }
@@ -1044,10 +1074,15 @@ function redraw(){
   ctx.setTransform(v.z*d,0,0,v.z*d,v.x*d,v.y*d);
   for(const l of t.links) drawNodeLink(ctx,l);
   if(cur && cur.t==='shape') drawShape(ctx,cur);
+  if(cur && cur.t==='hi'){ ctx.save(); styleFor(cur,ctx); hiStroke(ctx,cur); ctx.restore(); }
   ctx.globalAlpha=1; ctx.globalCompositeOperation='source-over'; ctx.shadowBlur=0;
   drawRulerScreen();
 }
 
+function centerRuler(){
+  const v=tab().view, R=S.ruler;
+  R.pos = R.axis==='h' ? ((VH/2)-v.y)/v.z : ((VW/2)-v.x)/v.z;
+}
 /* ---------- grid & ruler ---------- */
 function drawGrid(){
   const ctx=gridC.getContext('2d'); const d=DPR();
@@ -1110,9 +1145,10 @@ ink.addEventListener('pointerdown', e=>{
   if($('#hint')) $('#hint').style.display='none';
   const p=worldPt(e).concat([e.pressure?Math.min(1,Math.max(.05,e.pressure)):.55]);
   if(S.tool==='shape'){ cur={t:'shape',shape:S.shape,c:S.color,s:S.size,page:pageKey(),layer:tab().activeLayer,pts:[p,p]}; lastPt=p; e.preventDefault(); return; }
-  cur={t:S.tool==='erase'?'erase':S.tool,c:S.color,s:S.size,page:pageKey(),layer:tab().activeLayer,pts:[p]};
+  cur={t:S.tool==='erase'?'erase':S.tool,c:S.color,s:S.size,ha:S.tool==='hi'?(S.hiA||0.10):undefined,page:pageKey(),layer:tab().activeLayer,pts:[p]};
   lastPt=p;
-  const ctx=inkCtx(); setWorld(ctx); styleFor(cur,ctx); dot(ctx,cur,p);
+  const ctx=inkCtx(); setWorld(ctx); styleFor(cur,ctx);
+  if(cur.t==='hi'){ hiStroke(ctx,cur); } else { dot(ctx,cur,p); }
   e.preventDefault();
 });
 ink.addEventListener('pointermove', e=>{
@@ -1135,6 +1171,7 @@ ink.addEventListener('pointermove', e=>{
     const p=worldPt(ev).concat([ev.pressure?Math.min(1,Math.max(.05,ev.pressure)):.55]);
     if(Math.hypot(p[0]-lastPt[0],p[1]-lastPt[1])*tab().view.z < 0.7) continue;
     if(S.ruler.on){ cur.pts.push(p); lastPt=p; continue; }
+    if(cur.t==='hi'){ cur.pts.push(p); lastPt=p; redraw(); continue; }
     segment(ctx,cur,lastPt,p); cur.pts.push(p); lastPt=p;
   }
   e.preventDefault();
@@ -1316,11 +1353,10 @@ async function openPptxBuffer(buf){
     S.mode='pptx'; S.total=t.total; S.page=0;
     fitView(); updatePager(); redraw();
     hideLoad(); toast('عرض '+slides.length+' شريحة');
-    if(issues.length) showPptxAsk(issues,{});
+    if(issues.length) showPptxAsk();
   }catch(err){
     hideLoad(); console.error(err);
-    showPptxAsk([], {title:'تعذّرت قراءة هذا العرض', goLabel:'افتح نسخة PDF بدلاً منه',
-      body:'لم يستطع المتصفح قراءة ملف بوربوينت هذا. الحل المضمون: صدّره من بوربوينت إلى PDF (ملف ← تصدير ← إنشاء PDF) ثم افتحه هنا.'});
+    showPptxAsk();
   }
 }
 $('#filePptx').onchange=async e=>{ const f=e.target.files[0]; if(!f) return; window.__mediaName=f.name; await openPptxBuffer(await f.arrayBuffer()); e.target.value=''; };
@@ -1486,6 +1522,7 @@ function paintStrokes(ctx,t,page,skipErase){
       if(st.t==='erase' && skipErase) continue;
       if(st.t==='shape'){ drawShape(ctx,st); continue; }
       ctx.save(); styleFor(st,ctx);
+      if(st.t==='hi'){ hiStroke(ctx,st); ctx.restore(); continue; }
       if(st.pts.length===1){ dot(ctx,st,st.pts[0]); ctx.restore(); continue; }
       for(let i=1;i<st.pts.length;i++) segment(ctx,st,st.pts[i-1],st.pts[i]);
       ctx.restore();
