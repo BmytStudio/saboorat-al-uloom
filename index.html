@@ -203,6 +203,13 @@ body.focus #viewport{border-radius:0;box-shadow:none}
 #tabAdd:hover{background:var(--accent-soft);color:var(--accent)}
 #tabMenu[hidden]{display:none}
 #tabMenu{position:fixed;z-index:60;background:#fff;border-radius:14px;box-shadow:0 14px 34px rgba(31,39,51,.18);padding:6px;display:flex;flex-direction:column;gap:2px}
+#pptxNote{position:fixed;top:118px;left:50%;transform:translateX(-50%);z-index:70;max-width:min(92vw,640px);
+  display:flex;gap:10px;align-items:flex-start;background:#FFF8E8;border:1px solid #EFD9A8;border-radius:16px;padding:10px 12px;
+  box-shadow:0 12px 30px rgba(31,39,51,.16);font-size:12.5px;line-height:1.75;color:#5B4A22}
+#pptxNote[hidden]{display:none}
+#pptxNote .pn-ic{font-size:18px;line-height:1.2}
+#pptxNote b{display:block;font-size:13px;color:#7A5B12;margin-bottom:2px}
+#pptxNote button{margin-inline-start:auto;background:#fff;border:1px solid #E3CFA0;border-radius:10px;padding:5px 10px;font:inherit;cursor:pointer;flex:none}
 #tabMenu button{padding:9px 14px;border-radius:9px;font-size:13px;text-align:right}
 #tabMenu button:hover{background:#F4F2EC}
 
@@ -462,10 +469,17 @@ body.focus #viewport{border-radius:0;box-shadow:none}
   <div id="iconsGrid"></div>
   <div style="font-size:11px;color:var(--muted);margin-top:8px">اضغط أيقونة لتضاف على الصفحة، ثم اسحبها حيث تريد.</div>
 </div>
+<div id="pptxNote" hidden>
+  <div class="pn-ic">⚠️</div>
+  <div class="pn-tx"><b>معاينة تقريبية</b><span id="pptxNoteTx"></span></div>
+  <button id="pptxNoteX">حسناً</button>
+</div>
+
 <div id="tabMenu" hidden>
   <button data-kind="board">سبورة فارغة</button>
   <button data-kind="pptx">بوربوينت</button>
   <button data-kind="pdf">كتاب بي دي إف</button>
+  <div style="font-size:11px;color:#8a8578;padding:5px 6px 3px;max-width:220px;line-height:1.6">للتطابق التام في البوربوينت: صدّره إلى PDF ثم افتحه هنا.</div>
 </div>
 
 <div id="stage">
@@ -704,6 +718,34 @@ const hideLoad = ()=> $('#loader').classList.remove('on');
 /* ---------- toast ---------- */
 let toastT=0;
 function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('on'),1900); }
+
+/* ---------- فحص محتوى عرض بوربوينت قبل المعاينة ---------- */
+function bytesHave(u8, s){                 // بحث سريع في بايتات الملف
+  const b=[]; for(let i=0;i<s.length;i++) b.push(s.charCodeAt(i));
+  let i=0;
+  while(true){
+    i=u8.indexOf(b[0], i);
+    if(i<0 || i+b.length>u8.length) return false;
+    let ok=true;
+    for(let j=1;j<b.length;j++){ if(u8[i+j]!==b[j]){ ok=false; break; } }
+    if(ok) return true;
+    i++;
+  }
+}
+function pptxIssues(buf){
+  let u8; try{ u8=new Uint8Array(buf); }catch(_){ return []; }
+  const out=[];
+  if(bytesHave(u8,'.wdp')) out.push('صور بصيغة HD Photo (لا يعرضها أي متصفح)');
+  if(bytesHave(u8,'ppt/diagrams/')) out.push('رسومات تخطيطية (SmartArt) تظهر مبسطة');
+  return out;
+}
+function showPptxNote(items){
+  const n=$('#pptxNote'); if(!n) return;
+  $('#pptxNoteTx').textContent='هذا العرض فيه '+items.join(' و')+' — لذا قد تبدو بعض العناصر ناقصة أو مختلفة. للحصول على الشكل المطابق تماماً: في بوربوينت اختر «ملف ← تصدير ← إنشاء PDF»، ثم اسحب ملف البي دي إف إلى السبورة.';
+  n.hidden=false;
+  clearTimeout(showPptxNote.t); showPptxNote.t=setTimeout(()=>{ n.hidden=true; },20000);
+}
+$('#pptxNoteX').onclick=()=>{ $('#pptxNote').hidden=true; };
 
 /* ---------- palette ---------- */
 const swWrap = $('#swatches');
@@ -1248,6 +1290,7 @@ async function openPptxBuffer(buf){
     await prev.preview(buf);
     const slides=[...host.querySelectorAll('.pptx-preview-slide-wrapper')];
     if(!slides.length) throw new Error('لا شرائح');
+    const issues=pptxIssues(buf);
     const t=newTabObj('pptx','عرض');
     t.mediaName=window.__mediaName||'';
     t.pageW=PAGE_W; t.pageH=PAGE_H; t.total=slides.length;
@@ -1257,6 +1300,7 @@ async function openPptxBuffer(buf){
     S.mode='pptx'; S.total=t.total; S.page=0;
     fitView(); updatePager(); redraw();
     hideLoad(); toast('عرض '+slides.length+' شريحة');
+    if(issues.length) showPptxNote(issues);
   }catch(err){ hideLoad(); console.error(err); toast('تعذّر فتح الملف: '+(err.message||err)); }
 }
 $('#filePptx').onchange=async e=>{ const f=e.target.files[0]; if(!f) return; window.__mediaName=f.name; await openPptxBuffer(await f.arrayBuffer()); e.target.value=''; };
