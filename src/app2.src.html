@@ -1371,7 +1371,7 @@ const SHAPE_PATH={
 const MAP_SHAPES=[['rect','مستطيل'],['oval','بيضاوي'],['cloud','سحابة'],['tri','مثلث'],['hex','سداسي'],['diamond','معيّن']];
 const MAP_DEFSIZE={rect:[184,66],oval:[192,80],cloud:[212,98],tri:[186,118],hex:[202,90],diamond:[188,116]};
 const MAP_FS={rect:17,oval:17,cloud:17,tri:15,hex:15,diamond:15};
-let linkFrom=null, MAPTR=null;
+let linkFrom=null, MAPTR=null, MAP_PICK=[];
 const FONT_STACK=(()=>{ try{ return getComputedStyle(document.body).fontFamily||'system-ui'; }catch(_){ return 'system-ui'; } })();
 
 function mapCfg(){
@@ -1408,6 +1408,9 @@ function mapTree(){
   return {by:by,kids:kids,parent:parent,L:L};
 }
 function mapNode(){ const t=tab(); return t.nodes.find(n=>n.id===S.mapSel)||null; }
+function mapSelNodes(){ const t=tab(); return MAP_PICK.map(id=>t.nodes.find(n=>n.id===id)).filter(Boolean); }
+function pickOnly(id){ MAP_PICK=id?[id]:[]; S.mapSel=id||null; renderNodes(); }
+function pickClear(){ MAP_PICK=[]; S.mapSel=null; renderNodes(); }
 function hasParent(id){ return !!tab().links.find(l=>l.b===id); }
 function relOf(id){ const n=tab().nodes.find(x=>x.id===id); return n&&n.rel? n.rel:''; }
 
@@ -1587,7 +1590,7 @@ function addNode(wx,wy){
   const m=mapCfg(), sz=MAP_DEFSIZE[m.shape]||MAP_DEFSIZE.rect;
   const n={id:'n'+Date.now()+Math.random().toString(36).slice(2,6), x:wx-sz[0]/2, y:wy-sz[1]/2, w:sz[0], h:sz[1],
            text:'فكرة', shape:m.shape, color:null, rel:''};
-  t.nodes.push(n); S.mapSel=null; renderNodes(); redraw(); $('#hint').style.display='none';
+  t.nodes.push(n); S.mapSel=null; MAP_PICK=[]; renderNodes(); redraw(); $('#hint').style.display='none';
   editNode(n.id);
 }
 
@@ -1601,12 +1604,16 @@ function renderNodes(){
     const filled=m.fill;
     const txtCol=filled? (lumOf(col)>.6? '#16313D':'#FFFFFF') : '#1F2733';
     const el=document.createElement('div');
-    el.className='node s-'+sh+(S.mapSel===n.id?' sel':'');
+    el.className='node s-'+sh+(MAP_PICK.indexOf(n.id)>=0?' sel':'');
     el.dataset.id=n.id;
     el.style.cssText='left:'+n.x+'px;top:'+n.y+'px;width:'+n.w+'px;height:'+n.h+'px';
     el.innerHTML='<svg class="shp" viewBox="0 0 100 100" preserveAspectRatio="none">'+
       '<path d="'+path+'" fill="'+(filled?col:rgbaC(col,.12))+'" stroke="'+(filled?rgbaC('#000',.07):col)+
-      '" stroke-width="'+(filled?1.5:2.4)+'" vector-effect="non-scaling-stroke"/></svg>'+
+      '" stroke-width="'+(filled?1.5:2.4)+'" vector-effect="non-scaling-stroke"/>'+
+      (MAP_PICK.indexOf(n.id)>=0
+        ? '<path d="'+path+'" fill="none" stroke="#FFFFFF" stroke-width="6" vector-effect="non-scaling-stroke"/>'+
+          '<path d="'+path+'" fill="none" stroke="#0E7C86" stroke-width="3" vector-effect="non-scaling-stroke"/>'
+        : '')+'</svg>'+
       '<div class="tx" spellcheck="false" style="color:'+txtCol+';font-size:'+(MAP_FS[sh]||17)+'px">'+escapeHtml(n.text)+'</div>'+
       '<button class="nl" title="اربط ببطاقة أخرى">↗</button>'+
       '<button class="nc" title="بطاقة ابنة">＋</button>'+
@@ -1626,14 +1633,25 @@ function addChild(p){
            w:sz[0], h:sz[1], text:'فكرة جديدة', shape:p.shape||m.shape, color:null, rel:''};
   t.nodes.push(n);
   t.links.push({a:p.id,b:n.id});
-  S.mapSel=null; renderNodes(); redraw(); editNode(n.id);
+  S.mapSel=null; MAP_PICK=[]; renderNodes(); redraw(); editNode(n.id);
   toast('بطاقة ابنة — اكتب نصّها');
+}
+function delNodes(list){
+  if(!list||!list.length) return;
+  const ids=list.map(n=>n.id);
+  const t=tab();
+  t.nodes=t.nodes.filter(n=>ids.indexOf(n.id)<0);
+  t.links=t.links.filter(l=>ids.indexOf(l.a)<0&&ids.indexOf(l.b)<0);
+  MAP_PICK=[]; S.mapSel=null; if(ids.indexOf(linkFrom)>=0) linkFrom=null;
+  renderNodes(); redraw();
+  toast(ids.length>1? ('حُذفت '+ids.length+' بطاقات') : 'حُذفت البطاقة');
 }
 function delNode(n){
   const t=tab(); if(!n) return;
   t.nodes=t.nodes.filter(x=>x!==n);
   t.links=t.links.filter(l=>l.a!==n.id&&l.b!==n.id);
-  if(S.mapSel===n.id) S.mapSel=null;
+  MAP_PICK=MAP_PICK.filter(x=>x!==n.id);
+  if(S.mapSel===n.id) S.mapSel=MAP_PICK[MAP_PICK.length-1]||null;
   if(linkFrom===n.id) linkFrom=null;
   renderNodes(); redraw();
 }
@@ -1666,6 +1684,7 @@ nodesHost.addEventListener('pointerdown', e=>{
   if(editing && !editing.contains(e.target)) editing.blur();
   const el=e.target.closest('.node'); if(!el) return;
   const t=tab(), n=t.nodes.find(x=>x.id===el.dataset.id); if(!n) return;
+  const multi = !!(e.ctrlKey||e.metaKey);
   if(e.target.classList.contains('nx')){ delNode(n); e.stopPropagation(); e.preventDefault(); return; }
   if(e.target.classList.contains('nc')){ addChild(n); e.stopPropagation(); e.preventDefault(); return; }
   if(e.target.classList.contains('nl')){ linkFrom = linkFrom===n.id? null : n.id;
@@ -1674,24 +1693,43 @@ nodesHost.addEventListener('pointerdown', e=>{
     if(!t.links.some(l=>(l.a===linkFrom&&l.b===n.id)||(l.b===linkFrom&&l.a===n.id))) t.links.push({a:linkFrom,b:n.id});
     linkFrom=null; renderNodes(); redraw(); mapPanelSync(); e.stopPropagation(); e.preventDefault(); return;
   }
-  if(e.target.classList.contains('tx') && e.target.isContentEditable) return;
-  const wasSel = S.mapSel===n.id;
-  S.mapSel=n.id;
-  const start={mx:e.clientX, my:e.clientY, x:n.x, y:n.y, el, n};
-  let moved=false;
+  if(multi){
+    if(MAP_PICK.indexOf(n.id)>=0) MAP_PICK=MAP_PICK.filter(x=>x!==n.id);
+    else MAP_PICK=MAP_PICK.concat([n.id]);
+    S.mapSel=MAP_PICK[MAP_PICK.length-1]||null;
+    renderNodes();
+    toast(MAP_PICK.length? ('حُددت '+MAP_PICK.length+' بطاقات — غيّر الشكل أو اللون من اللوحة') : 'أُلغي التحديد');
+    e.stopPropagation(); e.preventDefault(); return;
+  }
+  const wasPicked = MAP_PICK.indexOf(n.id)>=0;
+  const isEd = e.target.classList.contains('tx') && e.target.isContentEditable;
+  if(!wasPicked){ MAP_PICK=[n.id]; S.mapSel=n.id; renderNodes(); }
+  else { S.mapSel=n.id; }
+  const start={
+    mx:e.clientX, my:e.clientY, moved:false,
+    snap: MAP_PICK.map(id=>{ const q=t.nodes.find(x=>x.id===id); return q? {n:q,x:q.x,y:q.y}:null; }).filter(Boolean),
+    el: nodesHost.querySelector('.node[data-id="'+n.id+'"]') || el
+  };
   const move=ev=>{
-    if(Math.hypot(ev.clientX-start.mx, ev.clientY-start.my)>4) moved=true;
-    if(!moved) return;
-    const z=tab().view.z;
-    n.x=start.x+(ev.clientX-start.mx)/z; n.y=start.y+(ev.clientY-start.my)/z;
-    el.style.left=n.x+'px'; el.style.top=n.y+'px'; redraw();
+    const d=Math.hypot(ev.clientX-start.mx, ev.clientY-start.my);
+    if(!start.moved && d>6){ start.moved=true; if(isEd){ const tx=el.querySelector('.tx'); if(tx) tx.blur(); } }
+    if(!start.moved) return;
+    const z=tab().view.z, dx=(ev.clientX-start.mx)/z, dy=(ev.clientY-start.my)/z;
+    start.snap.forEach(s=>{
+      s.n.x=s.x+dx; s.n.y=s.y+dy;
+      const e2=nodesHost.querySelector('.node[data-id="'+s.n.id+'"]');
+      if(e2){ e2.style.left=s.n.x+'px'; e2.style.top=s.n.y+'px'; }
+    });
+    redraw();
   };
   const up=()=>{
     document.removeEventListener('pointermove',move); document.removeEventListener('pointerup',up);
-    if(!moved){
-      if(wasSel) addChild(n);
-      else { renderNodes(); }
+    if(!start.moved){
+      if(isEd) return;
+      if(wasPicked && MAP_PICK.length===1 && MAP_PICK[0]===n.id) addChild(n);
+      return;
     }
+    renderNodes();
   };
   document.addEventListener('pointermove',move); document.addEventListener('pointerup',up);
   e.stopPropagation();
@@ -1700,10 +1738,15 @@ nodesHost.addEventListener('dblclick', e=>{
   const el=e.target.closest('.node'); if(!el) return;
   editNode(el.dataset.id); e.stopPropagation(); e.preventDefault();
 });
+viewport.addEventListener('dblclick', e=>{
+  if(S.tool!=='map') return;
+  if(e.target.closest('.node')||e.target.closest('.page')||e.target.closest('#mapPanel')) return;
+  const [wx,wy]=worldPt(e); addNode(wx,wy);
+});
 viewport.addEventListener('click', e=>{
   if(S.tool!=='map') return;
   if(e.target.closest('.node')||e.target.closest('.page')) return;
-  const [wx,wy]=worldPt(e); addNode(wx,wy);
+  if(MAP_PICK.length){ pickClear(); }
 });
 
 /* ---------- لوحة الخريطة ---------- */
@@ -1725,15 +1768,18 @@ function buildMapPanel(){
   MAP_SHAPES.forEach(([k,label])=>{
     const b=document.createElement('button'); b.type='button'; b.dataset.sh=k; b.textContent=label;
     b.onclick=()=>{
-      const n=mapNode(), m=mapCfg();
-      if(n){
-        n.shape=k;
-        const sz=MAP_DEFSIZE[k]||MAP_DEFSIZE.rect;
-        const cx=n.x+n.w/2, cy=n.y+n.h/2;
-        n.w=Math.max(n.w, sz[0]);
-        n.h=sz[1];
-        n.x=cx-n.w/2; n.y=cy-n.h/2;
+      const list=mapSelNodes(), m=mapCfg();
+      if(list.length){
+        list.forEach(n=>{
+          n.shape=k;
+          const sz=MAP_DEFSIZE[k]||MAP_DEFSIZE.rect;
+          const cx=n.x+n.w/2, cy=n.y+n.h/2;
+          n.w=Math.max(n.w, sz[0]);
+          n.h=sz[1];
+          n.x=cx-n.w/2; n.y=cy-n.h/2;
+        });
         renderNodes(); redraw();
+        if(list.length>1) toast('طُبّق الشكل على '+list.length+' بطاقات');
       } else { m.shape=k; mapPanelSync(); }
     };
     shapesBox.appendChild(b);
@@ -1741,8 +1787,9 @@ function buildMapPanel(){
   d.querySelector('#mpHide').onclick=()=>{ d.classList.remove('on'); toast('أُغلقت لوحة الخريطة — أعد اختيار أداة الخريطة'); };
   d.querySelector('#mpFill').onchange=e=>{ mapCfg().fill=e.target.checked; renderNodes(); redraw(); };
   d.querySelector('#mpColor').oninput=e=>{
-    const n=mapNode(); if(!n) return;
-    n.color=e.target.value; renderNodes(); redraw();
+    const list=mapSelNodes(); if(!list.length) return;
+    list.forEach(n=>{ n.color=e.target.value; });
+    renderNodes(); redraw();
   };
   d.querySelector('#mpText').oninput=e=>{
     const n=mapNode(); if(!n) return;
@@ -1754,7 +1801,7 @@ function buildMapPanel(){
     n.rel=e.target.value.trim(); redraw();
   };
   d.querySelector('#mpChild').onclick=()=>{ const n=mapNode(); if(n) addChild(n); };
-  d.querySelector('#mpDel').onclick=()=>{ const n=mapNode(); if(n) delNode(n); };
+  d.querySelector('#mpDel').onclick=()=>{ const list=mapSelNodes(); if(list.length) delNodes(list); };
   d.querySelector('#mpReset').onclick=()=>{ mapCfg().palette=MAP_PALETTE.slice(); renderNodes(); redraw(); };
   const lbox=d.querySelector('#mpLayouts');
   [['balanced','متناسق'],['tree','شجرة'],['waterfall','شلال'],['radial','دائري']].forEach(([k,label])=>{
@@ -1786,22 +1833,26 @@ function mapPanelSync(){
   const t=tab(), show=(typeof S!=='undefined' && S.tool==='map' && t.kind==='board');
   d.classList.toggle('on', !!show);
   if(!show) return;
-  const m=mapCfg(), n=mapNode();
+  const m=mapCfg(), list=mapSelNodes(), n=(list.length===1? list[0] : null);
   d.querySelector('#mpFill').checked=!!m.fill;
-  d.querySelector('#mpText').value=n? n.text : '';
+  d.querySelector('#mpText').value=n? n.text : (list.length>1? ('('+list.length+' بطاقات محددة)') : '');
   d.querySelector('#mpRel').value=n? (n.rel||'') : '';
   d.querySelector('#mpRel').disabled=!(n&&hasParent(n.id));
   d.querySelector('#mpText').disabled=!n;
-  d.querySelector('#mpColor').disabled=!n;
-  d.querySelector('#mpDel').disabled=!n;
+  d.querySelector('#mpColor').disabled=!list.length;
+  d.querySelector('#mpDel').disabled=!list.length;
   d.querySelector('#mpChild').disabled=!n;
-  d.querySelector('#mpNote').textContent = n
+  d.querySelector('#mpNote').textContent = list.length>1
+    ? (list.length+' بطاقات محددة — الشكل واللون والحذف تُطبَّق عليها كلها. (كنترول + نقر للإضافة أو الإزالة)')
+    : n
     ? ('المستوى '+(MAPTR&&MAPTR.L[n.id]!=null? MAPTR.L[n.id]+1 : 1)+' · انقر البطاقة مرة ثانية لإضافة ابنة، واسحبها لتحريكها.')
-    : 'انقر بطاقة لتحديدها، أو انقر السبورة لإضافة بطاقة جذر جديدة.';
+    : 'نقرة تحدد البطاقة · نقرة ثانية تضيف ابنة · كنترول + نقرة لتحديد أكثر من بطاقة · نقرتان على السبورة تضيف بطاقة جذر.';
   const cur=n? (n.shape||'rect') : (m.shape||'rect');
-  Array.from(d.querySelectorAll('#mpShapes button')).forEach(b=>b.classList.toggle('on', b.dataset.sh===cur));
-  if(n){
-    const col=n.color||lvlColor(MAPTR? (MAPTR.L[n.id]||0):0);
+  const shapes=list.map(x=>x.shape||'rect');
+  const same=shapes.length? shapes.every(x=>x===shapes[0]) : null;
+  Array.from(d.querySelectorAll('#mpShapes button')).forEach(b=>b.classList.toggle('on', same===null? b.dataset.sh===cur : (same&&b.dataset.sh===shapes[0])));
+  if(list.length){
+    const col=list[0].color||lvlColor(MAPTR? (MAPTR.L[list[0].id]||0):0);
     try{ d.querySelector('#mpColor').value=col; }catch(_){}
   }
   buildPalette();
