@@ -64,34 +64,9 @@ const ok = (n, c, g) => { if (!c) fails++; console.log((c ? 'PASS ' : 'FAIL ') +
   await ev(`document.querySelector('#gridPop button[data-g=""]').click()`);
   await shot('1-paper');
 
-  /* ---------- ٢) تنعيم الرسم ---------- */
-  const r = await ev(`(()=>{const b=document.querySelector('#inkCanvas').getBoundingClientRect();return [b.left,b.top,b.width,b.height];})()`);
-  await ev(`document.querySelector('#snapBtn').click()`);
-  const snapOn = await ev(`({on:S.snap, cls:document.querySelector('#snapBtn').classList.contains('on')})`);
-  ok('زر التنعيم يشتغل ويظهر مفعّلاً', snapOn.on === true && snapOn.cls === true, snapOn);
-
-  await draw(wob(r[0] + 300, r[1] + 200, r[0] + 700, r[1] + 230, 30, 5));
-  const ln = await ev(`(()=>{const t=tab();const s=t.strokes[t.strokes.length-1]||{};return {t:s.t,shape:s.shape,pts:(s.pts||[]).length};})()`);
-  ok('الخط الحر يصبح خطاً مستقيماً', ln.t === 'shape' && ln.shape === 'line' && ln.pts === 2, ln);
-
-  await draw(circle(r[0] + 480, r[1] + 470, 95));
-  const cr = await ev(`(()=>{const t=tab();const s=t.strokes[t.strokes.length-1]||{};return {t:s.t,shape:s.shape,pts:(s.pts||[]).length, dbg:window.__snapDbg};})()`);
-  ok('الدائرة المرسومة بيدٍ حرة تصبح دائرة', cr.t === 'shape' && cr.shape === 'circle', cr);
-
-  const rectPts = (()=>{ const a=[]; const c=[[250,330],[420,322],[425,470],[255,476],[250,332]];
-    for(let i=1;i<c.length;i++){ const [x1,y1]=c[i-1], [x2,y2]=c[i];
-      for(let k=0;k<10;k++){ const t=k/10; a.push([r[0]+x1+(x2-x1)*t, r[1]+y1+(y2-y1)*t]); } }
-    a.push([r[0]+250, r[1]+332]); return a; })();
-  await draw(rectPts);
-  const rct = await ev(`(()=>{const t=tab();const s=t.strokes[t.strokes.length-1]||{};return {t:s.t,shape:s.shape,dbg:window.__snapDbg};})()`);
-  ok('المستطيل المرسوم بيدٍ حرة يصبح مستطيلاً', rct.t === 'shape' && rct.shape === 'rect', rct);
-
-  await draw([[r[0] + 900, r[1] + 300], [r[0] + 906, r[1] + 306], [r[0] + 900, r[1] + 312], [r[0] + 906, r[1] + 318]]);
-  const sm = await ev(`(()=>{const t=tab();const s=t.strokes[t.strokes.length-1]||{};return {t:s.t,shape:s.shape||null,n:(s.pts||[]).length};})()`);
-  ok('الخط الصغير (كتابة) لا يتحول إلى شكل', sm.t === 'pen', sm);
-  await shot('2-snap');
-  await ev(`document.querySelector('#snapBtn').click()`);
-  ok('التنعيم يُطفأ بزر آخر', (await ev(`S.snap`)) === false, {});
+  /* ---------- ٢) التنعيم أُزيل (بطلب بندر: الأشكال من زر الأشكال) ---------- */
+  const noSnap = await ev(`(()=>({btn:!!document.querySelector('#snapBtn'), fn:typeof snapShape}))()`);
+  ok('التنعيم أُزيل من الشريط والكود', noSnap.btn === false && noSnap.fn === 'undefined', noSnap);
 
   /* ---------- ٣) عجلة الألوان ---------- */
   const wheel = await ev(`(()=>{document.querySelector('#wheelBtn').click();
@@ -126,11 +101,11 @@ const ok = (n, c, g) => { if (!c) fails++; console.log((c ? 'PASS ' : 'FAIL ') +
   await mouse('mousePressed', before.x + 8, before.y);
   await mouse('mouseReleased', before.x + 8, before.y);
   await sleep(150);
-  const light = await ev(`(()=>{const h=hexToHsl(S.color);return {l:Math.round(h.l),color:S.color}})()`);
+  const light = await ev(`(()=>{const h=cwHexToHsl(S.color);return {l:Math.round(h.l),color:S.color}})()`);
   ok('قرص الوسط يعطي درجة فاتحة', light.l > 80, light);
 
   const dark = await (async () => { await mouse('mousePressed', before.x + 62, before.y); await mouse('mouseReleased', before.x + 62, before.y); await sleep(150);
-    return ev(`(()=>{const h=hexToHsl(S.color);return {l:Math.round(h.l),color:S.color}})()`); })();
+    return ev(`(()=>{const h=cwHexToHsl(S.color);return {l:Math.round(h.l),color:S.color}})()`); })();
   ok('حافة القرص تعطي درجة غامقة', dark.l < 22, dark);
 
   ok('بلا أخطاء JS بعد كل التجارب', logs.length === 0, logs.slice(0, 4));

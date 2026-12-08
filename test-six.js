@@ -34,48 +34,9 @@ const ok = (name, cond, got) => { if (!cond) fails++; console.log((cond ? 'PASS 
   await send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: false });
   await send('Page.navigate', { url }); await sleep(6500);
 
-  // ---------- ١) التنعيم ----------
-  const snap = await ev(`(()=>{
-    const j=(v,a)=>(Math.random()-0.5)*2*a;
-    const mk=pts=>({t:'pen',c:'#1F2733',s:4,page:0,layer:0,pts});
-    const circle=[]; for(let i=0;i<=64;i++){const a=i/64*Math.PI*2, r=95; circle.push([300+r*Math.cos(a)+j(0,2.2),300+r*Math.sin(a)+j(0,2.2)]);}
-    const rect=[]; const X=100,Y=100,Wd=200,Hd=140;
-    for(let i=0;i<=20;i++) rect.push([X+Wd*i/20+j(0,1.8),Y+j(0,1.8)]);
-    for(let i=0;i<=20;i++) rect.push([X+Wd+j(0,1.8),Y+Hd*i/20+j(0,1.8)]);
-    for(let i=0;i<=20;i++) rect.push([X+Wd-Wd*i/20+j(0,1.8),Y+Hd+j(0,1.8)]);
-    for(let i=0;i<=20;i++) rect.push([X+j(0,1.8),Y+Hd-Hd*i/20+j(0,1.8)]);
-    const tri=[]; const A=[200,120],B=[340,340],C=[60,340];
-    for(let i=0;i<=20;i++) tri.push([A[0]+(B[0]-A[0])*i/20+j(0,1.6),A[1]+(B[1]-A[1])*i/20+j(0,1.6)]);
-    for(let i=0;i<=20;i++) tri.push([B[0]+(C[0]-B[0])*i/20+j(0,1.6),B[1]+(C[1]-B[1])*i/20+j(0,1.6)]);
-    for(let i=0;i<=20;i++) tri.push([C[0]+(A[0]-C[0])*i/20+j(0,1.6),C[1]+(A[1]-C[1])*i/20+j(0,1.6)]);
-    const line=[]; for(let i=0;i<=20;i++) line.push([80+i*10+j(0,1.5),300+j(0,1.5)]);
-    const res={};
-    for(const [k,v] of Object.entries({circle,rect,tri,line})){
-      const o=snapShape(mk(v)); res[k]={shape:o.shape||'pen', n:(o.pts||[]).length, dbg:window.__snapDbg};
-    }
-    return res;
-  })()`);
-  ok('دائرة يدوية ⇒ شكل دائرة', snap.circle.shape === 'circle', snap.circle);
-  ok('مستطيل يدوي ⇒ مستطيل', snap.rect.shape === 'rect', snap.rect);
-  ok('مثلث يدوي ⇒ مثلث بثلاث زوايا', snap.tri.shape === 'tri' && snap.tri.n === 3, snap.tri);
-  ok('خط مستقيم يبقى خطاً', snap.line.shape === 'line', snap.line);
-
-  const drawn = await ev(`(()=>{
-    const t=tab();
-    const j=(v,a)=>(Math.random()-0.5)*2*a;
-    const mk=pts=>({t:'pen',c:'#1F2733',s:5,page:pageKey(),layer:1,pts});
-    const tri=[]; const A=[420,150],B=[560,370],C=[280,370];
-    for(let i=0;i<=20;i++) tri.push([A[0]+(B[0]-A[0])*i/20+j(0,1.6),A[1]+(B[1]-A[1])*i/20+j(0,1.6)]);
-    for(let i=0;i<=20;i++) tri.push([B[0]+(C[0]-B[0])*i/20+j(0,1.6),B[1]+(C[1]-B[1])*i/20+j(0,1.6)]);
-    for(let i=0;i<=20;i++) tri.push([C[0]+(A[0]-C[0])*i/20+j(0,1.6),C[1]+(A[1]-C[1])*i/20+j(0,1.6)]);
-    const circ=[]; for(let i=0;i<=64;i++){const a=i/64*Math.PI*2; circ.push([760+80*Math.cos(a)+j(0,2),250+80*Math.sin(a)+j(0,2)]);}
-    t.strokes.push(snapShape(mk(tri)), snapShape(mk(circ)));
-    t.view.x=0; t.view.y=0; t.view.z=1;
-    redraw();
-    return t.strokes.map(s=>s.shape||s.t);
-  })()`);
-  ok('المثلث والدائرة يُرسمان فعلاً على اللوحة', drawn.filter(x => x === 'tri' || x === 'circle').length === 2, drawn);
-  await shot('1-snap');
+  // ---------- ١) التنعيم أُزيل ----------
+  const gone = await ev(`(()=>({btn:!!document.querySelector('#snapBtn'), fn:typeof snapShape}))()`);
+  ok('خاصية التنعيم أُزيلت بالكامل', gone.btn === false && gone.fn === 'undefined', gone);
 
   // ---------- ٢) عجلة الألوان ----------
   const wb = await ev(`(()=>{const b=document.querySelector('#wheelBtn').getBoundingClientRect();return {x:Math.round(b.left+b.width/2),y:Math.round(b.top+b.height/2),w:Math.round(b.width)}})()`);

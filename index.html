@@ -593,7 +593,6 @@ body.focus #viewport{border-radius:0;box-shadow:none}
 #gridPop button.on{background:#E3F1F3;box-shadow:inset 0 0 0 2px #2C7FB8}
 #gridPop button svg{width:34px;height:34px;stroke:#2C7FB8}
 
-#snapBtn.on{background:#E3F1F3;box-shadow:inset 0 0 0 2px #2C7FB8}
 </style>
 </head>
 <body>
@@ -644,7 +643,6 @@ body.focus #viewport{border-radius:0;box-shadow:none}
   <button class="tool" data-tool="erase" title="ممحاة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 20h12"/><path d="M15.5 3.5l5 5a1.4 1.4 0 0 1 0 2l-8.5 8.5H7l-3.5-3.5a1.4 1.4 0 0 1 0-2L13.5 3.5a1.4 1.4 0 0 1 2 0z"/></svg><span class="tip">ممحاة</span></button>
   <div class="sep"></div>
   <button class="tool" data-tool="shape" title="أشكال"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="9" width="9" height="9" rx="1.6"/><path d="M14 7l7 7M21 7l-7 7"/></svg><span class="tip">أشكال: خط · سهم · مستطيل · دائرة</span></button>
-  <button class="tool" id="snapBtn" title="تنعيم: يحوّل خطك الحر إلى شكل دقيق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17c4-9 8-11 12-6"/><circle cx="5" cy="18" r="1.6"/><circle cx="19" cy="10" r="1.6"/></svg><span class="tip">تنعيم الرسم</span></button>
   <button class="tool" data-tool="ruler" title="مسطرة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/></svg><span class="tip">مسطرة أفقية/رأسية</span></button>
   <button class="tool" data-tool="laser" title="مؤشر ليزر"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span class="tip">مؤشر ليزر</span></button>
   <button class="tool" data-tool="spot" title="دائرة ضوء"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6"/><path d="M15.5 15.5L21 21"/></svg><span class="tip">دائرة ضوء (ستارة)</span></button>
@@ -935,6 +933,7 @@ body.focus #viewport{border-radius:0;box-shadow:none}
   <button data-shape="arrow" title="سهم"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20L20 4"/><path d="M13 4h7v7"/></svg></button>
   <button data-shape="rect" title="مستطيل"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="6" width="16" height="12" rx="2"/></svg></button>
   <button data-shape="circle" title="دائرة"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/></svg></button>
+  <button data-shape="tri" title="مثلث"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 5L21 19H3z"/></svg></button>
 </div>
 
 <div id="fabWrap" title="نصف لإخفاء الأدوات · نصف لأدوات الكتابة">
@@ -985,7 +984,7 @@ const COLORS = ['#1F2733','#C2455E','#D9982F','#2F9E6B','#2C7FB8','#5B5BD6','#9C
 const SIZES  = [2,4,7,12];
 
 const S = {
-  tool:'pen', color:COLORS[0], size:4, shape:'arrow', snap:false,
+  tool:'pen', color:COLORS[0], size:4, shape:'arrow',
   mode:'blank',            // blank | pptx | pdf
   page:0, total:0,
   names:[], used:[], noRepeat:true, classes:[], classId:null,
@@ -1437,9 +1436,11 @@ function drawShape(ctx,st){
   const [x1,y1]=a, [x2,y2]=b;
   ctx.save(); ctx.globalCompositeOperation='source-over'; ctx.globalAlpha=1;
   ctx.strokeStyle=st.c; ctx.lineWidth=st.s; ctx.lineCap='round'; ctx.lineJoin='round'; ctx.shadowBlur=0;
-  if(st.shape==='tri' && st.pts && st.pts.length>=3){
-    ctx.beginPath(); ctx.moveTo(st.pts[0][0],st.pts[0][1]);
-    ctx.lineTo(st.pts[1][0],st.pts[1][1]); ctx.lineTo(st.pts[2][0],st.pts[2][1]);
+  if(st.shape==='tri'){
+    const T=(st.pts && st.pts.length>=3)? st.pts
+      : [[(x1+x2)/2, Math.min(y1,y2)], [Math.max(x1,x2), Math.max(y1,y2)], [Math.min(x1,x2), Math.max(y1,y2)]];
+    ctx.beginPath(); ctx.moveTo(T[0][0],T[0][1]);
+    ctx.lineTo(T[1][0],T[1][1]); ctx.lineTo(T[2][0],T[2][1]);
     ctx.closePath(); ctx.stroke();
   }
   else if(st.shape==='rect'){ ctx.strokeRect(Math.min(x1,x2),Math.min(y1,y2),Math.abs(x2-x1),Math.abs(y2-y1)); }
@@ -1565,7 +1566,7 @@ function straighten(st){
 const ptrs=new Map();
 let pinch=null, panning=null;
 ink.addEventListener('pointerdown', e=>{
-  ink.setPointerCapture(e.pointerId);
+  try{ ink.setPointerCapture(e.pointerId); }catch(_){ /* بعض المتصفحات ترفض الالتقاط بعد رفع الإصبع */ }
   ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(ptrs.size===2){ startPinch(); return; }
   if(ptrs.size>2) return;
@@ -1609,90 +1610,6 @@ ink.addEventListener('pointermove', e=>{
   }
   e.preventDefault();
 });
-/* ---------- تنعيم: تحويل الخط الحر إلى شكل هندسي دقيق ---------- */
-function rdp(P,eps){
-  if(P.length<3) return P.slice();
-  const keep=new Array(P.length).fill(false); keep[0]=keep[P.length-1]=true;
-  const stack=[[0,P.length-1]];
-  while(stack.length){
-    const [a,b]=stack.pop(); let idx=-1, dmax=eps;
-    const [x1,y1]=P[a], [x2,y2]=P[b];
-    const dx=x2-x1, dy=y2-y1, L=Math.hypot(dx,dy)||1;
-    for(let i=a+1;i<b;i++){
-      const d=Math.abs((P[i][0]-x1)*dy-(P[i][1]-y1)*dx)/L;
-      if(d>dmax){ dmax=d; idx=i; }
-    }
-    if(idx>0){ keep[idx]=true; stack.push([a,idx],[idx,b]); }
-  }
-  return P.filter((_,i)=>keep[i]);
-}
-function dedupe(P,eps){
-  const out=[];
-  for(const q of P){ const l=out[out.length-1]; if(!l || Math.hypot(q[0]-l[0],q[1]-l[1])>eps) out.push(q); }
-  const a=out[0], b=out[out.length-1];
-  if(out.length>1 && Math.hypot(b[0]-a[0],b[1]-a[1])<=eps) out.pop();
-  return out;
-}
-function angleDeg(a,b,c){                       /* الزاوية عند b */
-  const v1=[a[0]-b[0],a[1]-b[1]], v2=[c[0]-b[0],c[1]-b[1]];
-  const n1=Math.hypot(v1[0],v1[1]), n2=Math.hypot(v2[0],v2[1]);
-  if(!n1||!n2) return 180;
-  const co=Math.max(-1,Math.min(1,(v1[0]*v2[0]+v1[1]*v2[1])/(n1*n2)));
-  return Math.acos(co)*180/Math.PI;
-}
-function snapShape(st){
-  const P=(st.pts||[]).filter(p=>p && isFinite(p[0]) && isFinite(p[1]));
-  if(P.length<8) return st;
-  let minx=1e9,maxx=-1e9,miny=1e9,maxy=-1e9;
-  for(const q of P){ if(q[0]<minx)minx=q[0]; if(q[0]>maxx)maxx=q[0]; if(q[1]<miny)miny=q[1]; if(q[1]>maxy)maxy=q[1]; }
-  const w=maxx-minx, h=maxy-miny, diag=Math.hypot(w,h);
-  if(diag<26) return st;                        /* صغير جداً: حرف أو علامة — نتركه كما هو */
-  const a=P[0], b=P[P.length-1];
-  let len=0; for(let i=1;i<P.length;i++) len+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);
-  if(len<1) return st;
-  const gap=Math.hypot(b[0]-a[0],b[1]-a[1]);
-  /* ١) خط مستقيم */
-  const vx=b[0]-a[0], vy=b[1]-a[1], vl=Math.hypot(vx,vy)||1;
-  let dev=0;
-  for(const q of P){ const d=Math.abs((q[0]-a[0])*vy-(q[1]-a[1])*vx)/vl; if(d>dev) dev=d; }
-  if(gap/len>0.88 && dev<Math.max(7,len*0.055)){
-    return {t:'shape',shape:'line',c:st.c,s:st.s,page:st.page,layer:st.layer,pts:[[a[0],a[1]],[b[0],b[1]]]};
-  }
-  /* ٢) مغلق؟ */
-  if(gap>Math.max(20,diag*0.28)) return st;
-  const per=2*(w+h), fill=len/per;
-  if(fill<0.58) return st;                      /* مسار غير مكتمل: لا نلمسه */
-  const mk=(shape,pts)=>({t:'shape',shape,c:st.c,s:st.s,page:st.page,layer:st.layer,pts});
-  /* ٣) دائرة أو بيضاوي: البعد عن المركز شبه ثابت */
-  let cx=0, cy=0; for(const q of P){ cx+=q[0]; cy+=q[1]; } cx/=P.length; cy/=P.length;
-  const rr=P.map(q=>Math.hypot(q[0]-cx,q[1]-cy));
-  const rmean=rr.reduce((x,y)=>x+y,0)/rr.length;
-  const rsd=Math.sqrt(rr.reduce((x,y)=>x+(y-rmean)*(y-rmean),0)/rr.length);
-  const radialErr=rmean?rsd/rmean:9;
-  /* ٤) مضلّع: تبسيط المسار ثم عدّ الزوايا */
-  const V=dedupe(rdp(P, Math.max(4, diag*0.05)), Math.max(6, diag*0.09));
-  let er=0;                                       /* خطأ المستطيل: قرب النقاط من حواف الصندوق */
-  for(const q of P) er+=Math.min(Math.abs(q[0]-minx),Math.abs(q[0]-maxx),Math.abs(q[1]-miny),Math.abs(q[1]-maxy));
-  er/=(P.length*diag);
-  let poly=null;
-  if(V.length===3){
-    const angs=[angleDeg(V[2],V[0],V[1]),angleDeg(V[0],V[1],V[2]),angleDeg(V[1],V[2],V[0])];
-    const area=Math.abs((V[1][0]-V[0][0])*(V[2][1]-V[0][1])-(V[2][0]-V[0][0])*(V[1][1]-V[0][1]))/2;
-    if(area > w*h*0.18 && Math.max(...angs)<150) poly={shape:'tri',pts:V.map(q=>[Math.round(q[0]),Math.round(q[1])])};
-  } else if(V.length===4){
-    let axis=0;
-    for(let i=0;i<4;i++){ const q1=V[i], q2=V[(i+1)%4]; const dx=Math.abs(q2[0]-q1[0]), dy=Math.abs(q2[1]-q1[1]);
-      if(Math.max(dx,dy)>0 && Math.min(dx,dy)/Math.max(dx,dy)<0.35) axis++; }
-    if(axis===4) poly={shape:'rect',pts:[[minx,miny],[maxx,maxy]]};
-  }
-  window.__snapDbg={n:P.length, w:Math.round(w), h:Math.round(h), fill:+fill.toFixed(2), radial:+radialErr.toFixed(3), edge:+er.toFixed(3), verts:V.length, pick:poly?poly.shape:'-'};
-  if(poly) return mk(poly.shape, poly.pts);
-  if(radialErr<0.115 && w>26 && h>24) return mk('circle',[[minx,miny],[maxx,maxy]]);
-  if(er<0.06 && w>30 && h>26) return mk('rect',[[minx,miny],[maxx,maxy]]);
-  return st;
-}
-$('#snapBtn').onclick=()=>{ S.snap=!S.snap; $('#snapBtn').classList.toggle('on',S.snap); toast(S.snap?'تنعيم الرسم: مُفعّل — الخط الحر يصبح شكلاً دقيقاً':'تنعيم الرسم: مُوقَف'); };
-
 function endStroke(){
   if(pinch||panning||dragRuler){ pinch=null; panning=null; dragRuler=false; return; }
   if(cur && cur.t==='erase' && (performance.now()-downAt)>650 && cur.pts.length<4){
@@ -1700,7 +1617,6 @@ function endStroke(){
   }
   if(drawing&&cur){
     if(S.ruler.on && cur.t!=='shape' && cur.pts.length>1) cur=straighten(cur);
-    if(S.snap && (cur.t==='pen'||cur.t==='brush')) cur=snapShape(cur);
     if(cur.t==='shape' && Math.hypot(cur.pts[1][0]-cur.pts[0][0],cur.pts[1][1]-cur.pts[0][1])<3){ cur=null; }
     if(cur) tab().strokes.push(cur);
   }
@@ -1732,6 +1648,7 @@ ink.addEventListener('wheel', e=>{
   if(e.ctrlKey){ zoomAt(e.deltaY>0?0.9:1.1, e.clientX, e.clientY); }
   else panBy(-e.deltaX, -e.deltaY);
 },{passive:false});
+
 
 /* ---------- undo / clear ---------- */
 $('#undoBtn').onclick=()=>{ const t=tab();
@@ -3954,7 +3871,7 @@ document.addEventListener('drop', e=>{
   const fs=[...((e.dataTransfer&&e.dataTransfer.files)||[])].filter(f=>/^image\//.test(f.type));
   if(!fs.length) return;
   e.preventDefault();
-  const b=$('#board').getBoundingClientRect(), v=tab().view;
+  const b=$('#viewport').getBoundingClientRect(), v=tab().view;
   const cx=(e.clientX-b.left-v.x)/v.z, cy=(e.clientY-b.top-v.y)/v.z;
   fs.forEach(f=>addImageFile(f,cx,cy));
 });
