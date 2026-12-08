@@ -2376,13 +2376,23 @@ async function openPdfFile(file){
 async function renderPdfPage(t){
   if(!t.doc) return;
   const c=t.pageEl.querySelector('canvas'); if(!c) return;
-  const tok=(t._rtok=(t._rtok||0)+1);          // قفزة سريعة: آخر طلب هو الذي يرسم
-  const pg=await t.doc.getPage(t.page+1);
+  /* الرسم يتم على قماش منفصل ثم يُنسخ مرة واحدة:
+     هكذا لا تبقى بقايا رسم قديم (أو نصف رسم) فوق الصفحة الجديدة عند القفز السريع. */
+  if(t._rtask){ try{ t._rtask.cancel(); }catch(_){} t._rtask=null; }
+  const tok=(t._rtok=(t._rtok||0)+1);
+  let pg; try{ pg=await t.doc.getPage(t.page+1); }catch(_){ return; }
   const vp=pg.getViewport({scale:2});
   if(tok!==t._rtok) return;
-  c.width=Math.round(vp.width); c.height=Math.round(vp.height);
+  const off=document.createElement('canvas');
+  off.width=Math.round(vp.width); off.height=Math.round(vp.height);
+  const task=pg.render({canvasContext:off.getContext('2d'), viewport:vp});
+  t._rtask=task;
+  try{ await task.promise; }catch(_){ if(t._rtask===task) t._rtask=null; return; }
+  if(t._rtask===task) t._rtask=null;
+  if(tok!==t._rtok) return;
+  c.width=off.width; c.height=off.height;
+  c.getContext('2d').drawImage(off,0,0);
   c.style.width='100%'; c.style.height='100%';
-  await pg.render({canvasContext:c.getContext('2d'), viewport:vp}).promise;
 }
 $('#filePdf').onchange=async e=>{ const f=e.target.files[0]; if(!f) return; window.__mediaName=f.name; await openPdfFile(f); e.target.value=''; };
 $('#openPptx').onclick=()=>$('#filePptx').click();
