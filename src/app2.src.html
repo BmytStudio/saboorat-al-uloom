@@ -254,6 +254,37 @@ body.focus #viewport{border-radius:0;box-shadow:none}
 #libView .acts button.p{background:#0E7C86;border-color:#0E7C86;color:#fff}
 #libView .acts button.g{color:#8794A2}
 #libView .empty{font-size:12px;color:#8A96A3;text-align:center;padding:18px 0}
+
+/* ---------- مصغّرات صفحات الكتاب ---------- */
+#thumbsOv{position:fixed;inset:0;z-index:76;background:rgba(16,24,34,.46);display:grid;place-items:center;padding:12px}
+#thumbsOv[hidden]{display:none}
+#thumbsOv .thwrap{background:#fff;border-radius:20px;width:min(1080px,96vw);height:min(88vh,900px);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(16,24,34,.32)}
+#thumbsOv .thhead{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid #EEF1F4;flex:none}
+#thumbsOv .thhead b{font-size:15px;color:#1F2733}
+#thumbsOv .thhead .thinfo{font-size:12px;color:#8A96A3;flex:1}
+#thumbsOv .thhead button{width:32px;height:32px;border:0;background:#F4F6F8;border-radius:10px;font-size:15px;cursor:pointer;color:#5A6472}
+#thumbsOv .thhead button:hover{background:#E9EEF2}
+#thGrid{--thar:.707;overflow:auto;padding:14px;display:grid;grid-template-columns:repeat(6,1fr);gap:10px;direction:rtl;align-content:start;overscroll-behavior:contain;background:#EFF3F6}
+.thCard{position:relative;display:block;padding:0;border:0;background:#fff;border-radius:9px;overflow:hidden;cursor:pointer;aspect-ratio:var(--thar);
+  box-shadow:inset 0 0 0 1px #D6DEE6,0 1px 2px rgba(31,39,51,.06);transition:transform 120ms,box-shadow 120ms}
+.thCard:hover{transform:translateY(-2px);box-shadow:inset 0 0 0 1px #C3CDD7,0 8px 18px rgba(31,39,51,.16)}
+.thCard img{width:100%;height:100%;object-fit:contain;display:block;background:#fff}
+.thCard:not(.rdy) img{visibility:hidden}
+.thCard .thsk{position:absolute;inset:0;display:grid;place-items:center;color:#B9C2CC;font-size:12px}
+.thCard .thnum{position:absolute;inset-inline-start:5px;bottom:4px;padding:1px 5px;border-radius:6px;background:rgba(31,39,51,.74);color:#fff;font-size:10.5px;font-weight:700;direction:ltr}
+.thCard.cur{box-shadow:0 0 0 2px var(--accent),0 4px 12px rgba(14,124,134,.28)}
+.thCard .thdot{position:absolute;inset-inline-end:5px;top:5px;width:8px;height:8px;border-radius:50%;background:#E0A21B;box-shadow:0 0 0 2px #fff;display:none}
+.pdfmiss{position:absolute;inset:0;display:grid;place-items:center;padding:20px;background:#FBFCFD;text-align:center}
+.pdfmiss b{display:block;font-size:17px;color:#24313D;margin-bottom:6px}
+.pdfmiss p{font-size:13px;line-height:1.9;color:#6B7784;max-width:420px;margin:0 auto 14px}
+.pdfmiss button{padding:11px 22px;border:0;border-radius:12px;background:var(--accent);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.thCard.ink .thdot{display:block}
+@media (max-width:860px){
+  #thumbsOv{padding:0}
+  #thumbsOv .thwrap{width:100%;height:100%;border-radius:0}
+  #thGrid{grid-template-columns:repeat(3,1fr);gap:8px;padding:10px}
+  .thCard .thnum{font-size:10px}
+}
 #tabMenu button{padding:9px 14px;border-radius:9px;font-size:13px;text-align:right}
 #tabMenu button:hover{background:#F4F2EC}
 
@@ -420,6 +451,7 @@ body.focus #viewport{border-radius:0;box-shadow:none}
   .pager .pgbox{gap:2px}
   .pager .pgbox input{width:38px;height:30px;font-size:13px;border-radius:8px}
   .pager .pgbox .pgsep,.pager .pgbox #pageLbl{font-size:12px}
+  #dock #imgCard{order:-1}   /* بطاقة الصورة أول الدرج على الجوال */
   .brand{padding-inline-end:2px}
   #tabs{top:58px;right:8px;left:auto;max-width:calc(100% - 16px);height:34px}
   .tab{padding:6px 9px;font-size:11.5px}
@@ -512,6 +544,15 @@ body.focus #viewport{border-radius:0;box-shadow:none}
 .hwres button{padding:8px 14px;border-radius:10px;border:1px solid #d8d8e0;background:#fff;font:inherit;font-weight:600;cursor:pointer}
 .hwres button:hover{background:#F3F7FB;border-color:#2C7FB8}
 #textsLayer{position:absolute;left:0;top:0;pointer-events:none;z-index:5}
+#imgsLayer{position:absolute;left:0;top:0;pointer-events:none;z-index:3}
+.isticker{position:absolute;pointer-events:auto;line-height:0;border-radius:6px}
+.isticker img{width:100%;height:auto;display:block;border-radius:6px;user-select:none;-webkit-user-drag:none;box-shadow:0 2px 10px rgba(31,39,51,.10)}
+.isticker.sel{outline:2px solid var(--accent);outline-offset:2px}
+.isticker .ih{display:none;position:absolute;inset-inline-start:-10px;bottom:-10px;width:20px;height:20px;border-radius:50%;background:#fff;
+  border:2px solid var(--accent);cursor:nwse-resize;box-shadow:0 1px 4px rgba(31,39,51,.2)}
+.isticker .idel{display:none;position:absolute;inset-inline-end:-10px;top:-10px;width:22px;height:22px;border-radius:50%;background:#E0556B;color:#fff;
+  font:700 12px/20px system-ui;text-align:center;cursor:pointer;border:2px solid #fff;box-shadow:0 1px 4px rgba(31,39,51,.2)}
+.isticker.sel .ih,.isticker.sel .idel{display:block}
 .tsticker{position:absolute;pointer-events:auto;cursor:grab;color:#1F2733;font-family:inherit;font-weight:700;font-size:24px;
   line-height:1.35;padding:2px 6px;border:1px dashed transparent;border-radius:8px;white-space:pre-wrap;max-width:70%}
 .tsticker:hover{border-color:#cfcff0}
@@ -536,6 +577,7 @@ body.focus #viewport{border-radius:0;box-shadow:none}
   </button>
 
   <div class="pager">
+    <button id="thumbsBtn" title="مصغّرات الصفحات" disabled><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></button>
     <button id="prev" title="السابق"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
     <span class="pgbox"><input id="pageIn" type="text" inputmode="numeric" maxlength="4" autocomplete="off" spellcheck="false" title="رقم الصفحة — اكتبه واضغط Enter" aria-label="رقم الصفحة"><b class="pgsep">/</b><span id="pageLbl">—</span></span>
     <button id="next" title="التالي"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg></button>
@@ -638,7 +680,7 @@ body.focus #viewport{border-radius:0;box-shadow:none}
     </div>
     <canvas id="inkCanvas"></canvas>
     <canvas id="laserCanvas"></canvas>
-    <div id="mapLayer"><div id="nodes"></div><div id="labelsLayer"></div><div id="iconsLayer"></div><div id="textsLayer"></div></div>
+    <div id="mapLayer"><div id="nodes"></div><div id="labelsLayer"></div><div id="imgsLayer"></div><div id="iconsLayer"></div><div id="textsLayer"></div></div>
     <div id="zoneGrab" hidden></div>
     <div class="loader" id="loader"><div><div class="sp"></div><div class="tx" id="loaderTx">أفتح الملف…</div></div></div>
     <div class="hint" id="hint">
@@ -687,6 +729,11 @@ body.focus #viewport{border-radius:0;box-shadow:none}
     <div style="text-align:right"><div class="lbl">كتابة</div><div class="val" style="font-size:14px">نص</div></div>
   </button>
 
+  <button class="dock-card" id="imgCard">
+    <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#2F9E6B" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l4.5-4.5 3.5 3.5 3-3L20 17"/></svg>
+    <div style="text-align:right"><div class="lbl">صورة</div><div class="val" style="font-size:14px">لصق أو ملف</div></div>
+  </button>
+
   <button class="dock-card" id="iconsCard">
     <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#5B5BD6" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.2"/><ellipse cx="12" cy="12" rx="9" ry="4"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(120 12 12)"/></svg>
     <div style="text-align:right"><div class="lbl">أيقونات</div><div class="val" style="font-size:14px">المنهج</div></div>
@@ -729,6 +776,13 @@ body.focus #viewport{border-radius:0;box-shadow:none}
       <button class="btn primary" id="saveNames" style="flex:1">حفظ القائمة</button>
       <label class="chk"><input type="checkbox" id="noRepeat" checked> بلا تكرار</label>
     </div>
+  </div>
+</div>
+
+<div id="thumbsOv" hidden>
+  <div class="thwrap">
+    <div class="thhead"><b>صفحات الكتاب</b><span class="thinfo" id="thInfo">—</span><button id="thClose" title="إغلاق">✕</button></div>
+    <div id="thGrid"></div>
   </div>
 </div>
 
@@ -859,6 +913,7 @@ body.focus #viewport{border-radius:0;box-shadow:none}
 
 <input type="file" id="filePptx" accept=".pptx" hidden>
 <input type="file" id="filePdf" accept=".pdf" hidden>
+<input type="file" id="fileImg" accept="image/*" hidden multiple>
 <input type="file" id="fileLesson" accept=".json" hidden>
 
 <!--pptxLibSrc-->
@@ -1061,8 +1116,8 @@ const ICONS={ board:'<path d="M4 4h16v12H4z"/><path d="M8 20h8M12 16v4"/>',
               pdf:'<path d="M6 3h8l4 4v14H6z"/><path d="M9 12h6M9 16h4"/>' };
 function newTabObj(kind,name){
   return { kind, name, view:{x:0,y:0,z:1}, page:0, total:0, strokes:[], nodes:[], links:[], zones:[], icons:[], texts:[],
-           layers:[{id:1,name:'طبقة ١',visible:true}], activeLayer:1, layerSeq:2,
-           pageEl:null, doc:null, pageW:0, pageH:0, pdfCache:new Map() };
+           layers:[{id:1,name:'طبقة ١',visible:true}], activeLayer:1, layerSeq:2, imgs:[],
+           pageEl:null, doc:null, pageW:0, pageH:0, pdfCache:new Map(), thumbs:new Map(), thCards:null, thTok:0 };
 }
 function addTab(t){
   TABS.push(t); ACT=TABS.length-1;
@@ -1088,6 +1143,7 @@ function renderTabs(){
   $('#tabAdd').style.display = TABS.length>=10 ? 'none' : '';
 }
 function activate(i, isNew){
+  if(typeof closeThumbs==='function') closeThumbs();
   ACT=i;
   TABS.forEach((t,j)=>{ if(t.pageEl) t.pageEl.style.display = j===i ? '' : 'none'; });
   const t=tab();
@@ -1097,13 +1153,28 @@ function activate(i, isNew){
   if(typeof renderLabels==='function') renderLabels();
   if(typeof renderIcons==='function') renderIcons();
   if(typeof renderTexts==='function') renderTexts();
+  if(typeof renderImgs==='function'){ if(selImg){ selImg=null; } renderImgs(); }
   if(isNew) fitView();
+  pdfMissingState(t);
   redraw(); drawGrid();
   updatePager(); renderTabs();
-  $('#hint').style.display = (t.kind==='board' && !t.strokes.length && !t.nodes.length) ? 'grid' : 'none';
+  $('#hint').style.display = (t.kind==='board' && !t.strokes.length && !t.nodes.length && !(t.imgs||[]).length && !(t.icons||[]).length && !(t.texts||[]).length) ? 'grid' : 'none';
+}
+function pdfMissingState(t){
+  if(!t || t.kind!=='pdf' || !t.pageEl) return;
+  const old=t.pageEl.querySelector('.pdfmiss');
+  if(t.doc){ if(old) old.remove(); return; }
+  if(old) return;
+  const d=document.createElement('div');
+  d.className='pdfmiss';
+  d.innerHTML='<div><b>الكتاب غير مضمَّن في هذه النسخة</b><p>افتح ملف البي دي إف من جهازك لتظهر صفحاته — ملاحظاتك وحبرك تبقى كما هي.</p><button>افتح الكتاب من جهازي</button></div>';
+  d.querySelector('button').onclick=()=>$('#filePdf').click();
+  t.pageEl.appendChild(d);
 }
 function closeTab(i){
   const t=TABS[i];
+  if(t.thumbs && t.thumbs.size){ t.thumbs.forEach(u=>{ try{ URL.revokeObjectURL(u); }catch(_){} }); t.thumbs.clear(); }
+  if(t.thTok!=null) t.thTok++;
   if(t.pageEl) t.pageEl.remove();
   TABS.splice(i,1);
   if(!TABS.length){ addTab(newTabObj('board','سبورة')); return; }
@@ -1134,7 +1205,7 @@ document.addEventListener('pointerdown', e=>{
 
 function updatePager(){
   const t=tab();
-  const show = t.kind!=='board' && t.total;
+  const show = t.kind!=='board' && t.total && (t.kind!=='pdf' || !!t.doc);
   const inp=$('#pageIn');
   $('#pageLbl').textContent = show ? t.total : '—';
   inp.disabled = !show;
@@ -1145,6 +1216,7 @@ function updatePager(){
   }
   $('#prev').disabled = !show || t.page<=0;
   $('#next').disabled = !show || t.page>=t.total-1;
+  const tb=$('#thumbsBtn'); if(tb) tb.disabled = !(t.doc && t.total);
 }
 /* أرقام عربية/فارسية ⇒ لاتينية، والقيمة مقصوصة على رقم صحيح */
 function pageNum(v){
@@ -1194,6 +1266,76 @@ $('#next').onclick=()=>goPage(tab().page+1);
   });
   inp.addEventListener('blur',()=>{ const t=tab(); inp.value = (t.kind!=='board' && t.total) ? String(t.page+1) : ''; });
 })();
+
+/* ---------- مصغّرات صفحات الكتاب ---------- */
+function thWidth(){ return innerWidth<=860 ? 110 : 160; }
+function inkPageSet(t){
+  const set=new Set();
+  (t.strokes||[]).forEach(st=>{ if(st && st.page!=null) set.add(st.page); });
+  return set;
+}
+function closeThumbs(){
+  const ov=$('#thumbsOv'); if(!ov || ov.hidden) return;
+  ov.hidden=true;
+  const t=tab(); if(t) t.thTok=(t.thTok||0)+1;   // إيقاف أي رسم جارٍ
+}
+async function thumbsPump(t, tok, order){
+  const W=thWidth();
+  for(const i of order){
+    if(tok!==t.thTok || !t.doc) return;
+    const card=t.thCards && t.thCards.get(i); if(!card) continue;
+    let url=t.thumbs.get(i);
+    if(!url){
+      try{
+        const pg=await t.doc.getPage(i+1);
+        const base=pg.getViewport({scale:1});
+        const vp=pg.getViewport({scale:W/base.width});
+        const c=document.createElement('canvas');
+        c.width=Math.round(vp.width); c.height=Math.round(vp.height);
+        await pg.render({canvasContext:c.getContext('2d'), viewport:vp}).promise;
+        const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',0.72));
+        c.width=c.height=0;                        // تحرير اللوحة فوراً (الذاكرة)
+        url=URL.createObjectURL(blob); t.thumbs.set(i,url);
+      }catch(_){ const sk=card.querySelector('.thsk'); if(sk) sk.textContent='—'; continue; }
+    }
+    if(tok!==t.thTok) return;
+    const img=card.querySelector('img'); if(img) img.src=url;
+    card.classList.add('rdy');
+    const sk=card.querySelector('.thsk'); if(sk) sk.remove();
+  }
+}
+function openThumbs(){
+  const t=tab();
+  if(t.kind==='board' || !t.doc || !t.total) return;
+  const ov=$('#thumbsOv'), grid=$('#thGrid');
+  t.thTok=(t.thTok||0)+1; const tok=t.thTok;
+  grid.style.setProperty('--thar', (t.pageW && t.pageH) ? (t.pageW/t.pageH) : 0.707);
+  grid.innerHTML=''; t.thCards=new Map();
+  const ink=inkPageSet(t);
+  for(let i=0;i<t.total;i++){
+    const b=document.createElement('button');
+    b.className='thCard'+(i===t.page?' cur':'')+(ink.has(i)?' ink':'');
+    b.dataset.p=i; b.title='صفحة '+(i+1);
+    b.innerHTML='<span class="thsk">…</span><img alt=""><span class="thnum">'+(i+1)+'</span><i class="thdot"></i>';
+    b.onclick=()=>{ closeThumbs(); goPage(i); };
+    grid.appendChild(b); t.thCards.set(i,b);
+  }
+  $('#thInfo').textContent=t.total+' صفحة · اضغط أي صفحة لفتحها'+(ink.size?' · '+ink.size+' عليها شرح':'');
+  ov.hidden=false;
+  const cur=t.thCards.get(t.page); if(cur) cur.scrollIntoView({block:'center'});
+  const order=[t.page];
+  for(let d=1; d<=3; d++){ if(t.page-d>=0) order.push(t.page-d); if(t.page+d<t.total) order.push(t.page+d); }
+  for(let i=0;i<t.total;i++) if(i!==t.page) order.push(i);
+  thumbsPump(t, tok, order);
+}
+$('#thumbsBtn').onclick=()=>openThumbs();
+$('#thClose').onclick=()=>closeThumbs();
+$('#thumbsOv').addEventListener('pointerdown', e=>{ if(e.target.id==='thumbsOv') closeThumbs(); });
+window.addEventListener('keydown', e=>{                    // الطبقة تحجز لوحة المفاتيح لنفسها
+  const ov=$('#thumbsOv'); if(!ov || ov.hidden) return;
+  if(e.key==='Escape'){ closeThumbs(); e.stopPropagation(); return; }
+  if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' '].includes(e.key)) e.stopPropagation();
+}, true);
 
 /* ---------- draw engine (world coords) ---------- */
 let cur=null, drawing=false, lastPt=null, downAt=0, downPt=null;
@@ -2117,10 +2259,17 @@ async function openPdfFile(file){
     const data=new Uint8Array(await file.arrayBuffer());
     const doc=await lib.getDocument({data, isEvalSupported:false}).promise;
     const p1=await doc.getPage(1); const vp=p1.getViewport({scale:1});
-    const t=newTabObj('pdf','كتاب');
+    const cur=tab();
+    const reuse=(cur && cur.kind==='pdf' && !cur.doc) ? cur : null;   // كتاب ناقص (نسخة مصدَّرة) يُكمَل في مكانه
+    const t=reuse || newTabObj('pdf','كتاب');
     t.mediaName=window.__mediaName||'';
     t.doc=doc; t.total=doc.numPages; t.pageW=PDF_W; t.pageH=Math.round(PDF_W*vp.height/vp.width);
-    addTab(t);
+    if(reuse){
+      if(t.thumbs && t.thumbs.size){ t.thumbs.forEach(u=>{ try{ URL.revokeObjectURL(u); }catch(_){} }); t.thumbs.clear(); }
+      t.thTok=(t.thTok||0)+1;
+      t.pageEl.innerHTML=''; t.pageEl.className='page pdf'; t.pageEl.style.display='';
+    } else addTab(t);
+    if(t.page>=t.total) t.page=0;
     t.pageEl.style.width=t.pageW+'px'; t.pageEl.style.height=t.pageH+'px';
     const c=document.createElement('canvas'); c.className='pdfc'; t.pageEl.appendChild(c);
     await renderPdfPage(t);
@@ -2454,7 +2603,7 @@ function lessonData(){
     v:2, at:new Date().toISOString(), names:S.names, classes:S.classes, classId:S.classId,
     tabs:TABS.map(t=>({kind:t.kind,name:t.name,view:t.view,page:t.page,total:t.total,
       pageW:t.pageW,pageH:t.pageH,mediaName:t.mediaName||'',
-      strokes:t.strokes,nodes:t.nodes,links:t.links,zones:t.zones||[],icons:t.icons||[],texts:t.texts||[],layers:t.layers,activeLayer:t.activeLayer,layerSeq:t.layerSeq,map:t.map||null}))
+      strokes:t.strokes,nodes:t.nodes,links:t.links,zones:t.zones||[],icons:t.icons||[],texts:t.texts||[],imgs:t.imgs||[],layers:t.layers,activeLayer:t.activeLayer,layerSeq:t.layerSeq,map:t.map||null}))
   };
 }
 function saveLesson(){
@@ -2467,7 +2616,7 @@ $('#openLesson').onclick=()=>$('#fileLesson').click();
 function tabFromData(td, fallbackName){
   const t=newTabObj(td.kind, td.name||fallbackName||'درس');
   Object.assign(t,{view:td.view||{x:0,y:0,z:1},page:td.page||0,total:td.total||0,pageW:td.pageW||0,pageH:td.pageH||0,
-    strokes:td.strokes||[],nodes:td.nodes||[],links:td.links||[],zones:td.zones||[],icons:td.icons||[],texts:td.texts||[],
+    strokes:td.strokes||[],nodes:td.nodes||[],links:td.links||[],zones:td.zones||[],icons:td.icons||[],texts:td.texts||[],imgs:td.imgs||[],
     layers:td.layers||[{id:1,name:'طبقة ١',visible:true}],map:td.map||null,
     activeLayer:td.activeLayer||1,layerSeq:td.layerSeq||2,mediaName:td.mediaName||''});
   addTab(t);
@@ -3519,6 +3668,124 @@ textsHost.addEventListener('dblclick', e=>{
   const sel=window.getSelection(), r=document.createRange(); r.selectNodeContents(el); sel.removeAllRanges(); sel.addRange(r);
   const done=()=>{ x.s=el.textContent.trim()||'نص'; el.textContent=x.s; el.removeAttribute('contenteditable'); };
   el.addEventListener('blur',done,{once:true});
+});
+
+/* ---------- الصور: لصق أو ملف ---------- */
+const imgsHost=$('#imgsLayer');
+let selImg=null;
+const IS_RTL = (getComputedStyle(document.documentElement).direction==='rtl');
+function renderImgs(){
+  if(!imgsHost) return;
+  const t=tab();
+  imgsHost.innerHTML='';
+  (t.imgs||[]).forEach(o=>{
+    const d=document.createElement('div');
+    d.className='isticker'+(o.id===selImg?' sel':'');
+    d.dataset.id=o.id;
+    d.style.left=o.x+'px'; d.style.top=o.y+'px'; d.style.width=o.w+'px';
+    d.innerHTML='<img src="'+o.src+'" alt="" draggable="false"><span class="ih" title="تكبير"></span><span class="idel" title="حذف">✕</span>';
+    imgsHost.appendChild(d);
+  });
+}
+function addImageObj(src,w,h,cx,cy){
+  const t=tab(), v=t.view;
+  if(cx==null) cx=(VW/2-v.x)/v.z;
+  if(cy==null) cy=(VH/2-v.y)/v.z;
+  const ww=Math.round(Math.min(520, Math.max(150, (VW/v.z)*0.42)));
+  const hh=Math.round(ww*h/w);
+  t.imgs=t.imgs||[];
+  const o={id:'im'+Date.now()+Math.random().toString(36).slice(2,5), src, x:Math.round(cx-ww/2), y:Math.round(cy-hh/2), w:ww, ar:(h/w)||0.75};
+  t.imgs.push(o); selImg=o.id; renderImgs();
+  if($('#hint')) $('#hint').style.display='none';
+  const bytes=(t.imgs||[]).reduce((a,x)=>a+x.src.length,0);
+  if(bytes>6*1048576) toast('الصور كثيرة في هذا التبويب — احذف بعضها قبل الحفظ');
+  return o;
+}
+async function addImageFile(file, cx, cy){
+  try{
+    const url=URL.createObjectURL(file);
+    const img=await new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=rej; i.src=url; });
+    let w=img.naturalWidth||800, h=img.naturalHeight||600;
+    const MAX=1400, sc=Math.min(1, MAX/Math.max(w,h));
+    let src=null;
+    if(sc===1 && file.size<=350*1024){
+      src=await new Promise((res,rej)=>{ const fr=new FileReader(); fr.onload=()=>res(fr.result); fr.onerror=rej; fr.readAsDataURL(file); });
+    } else {
+      const cw=Math.round(w*sc), ch=Math.round(h*sc);
+      const c=document.createElement('canvas'); c.width=cw; c.height=ch;
+      const ctx=c.getContext('2d'); ctx.fillStyle='#fff'; ctx.fillRect(0,0,cw,ch);   // الشفافية على سبورة بيضاء
+      ctx.drawImage(img,0,0,cw,ch);
+      src=c.toDataURL('image/jpeg',0.85);
+      c.width=c.height=0; w=cw; h=ch;
+    }
+    URL.revokeObjectURL(url);
+    addImageObj(src,w,h,cx,cy);
+    toast('أُضيفت الصورة — اسحبها، وانقر عليها لتكبيرها أو حذفها');
+  }catch(err){ console.error(err); toast('تعذّر قراءة الصورة'); }
+}
+$('#imgCard').onclick=()=>$('#fileImg').click();
+$('#fileImg').onchange=e=>{ [...e.target.files].forEach(f=>addImageFile(f)); e.target.value=''; };
+/* لصق من الحافظة */
+document.addEventListener('paste', e=>{
+  const ae=document.activeElement;
+  if(ae && (ae.matches('input,textarea')||ae.isContentEditable)) return;   // لا نعترض الكتابة داخل الحقول
+  const cd=e.clipboardData; if(!cd) return;
+  const files=[];
+  for(const it of (cd.items||[])){ if(it.kind==='file' && /^image\//.test(it.type)){ const f=it.getAsFile(); if(f) files.push(f); } }
+  if(!files.length) return;
+  e.preventDefault();
+  files.forEach(f=>addImageFile(f));
+});
+/* إفلات ملف صورة على السبورة */
+['dragenter','dragover'].forEach(k=>document.addEventListener(k, e=>{
+  if(e.dataTransfer && [...(e.dataTransfer.types||[])].includes('Files')) e.preventDefault();
+}));
+document.addEventListener('drop', e=>{
+  const fs=[...((e.dataTransfer&&e.dataTransfer.files)||[])].filter(f=>/^image\//.test(f.type));
+  if(!fs.length) return;
+  e.preventDefault();
+  const b=$('#board').getBoundingClientRect(), v=tab().view;
+  const cx=(e.clientX-b.left-v.x)/v.z, cy=(e.clientY-b.top-v.y)/v.z;
+  fs.forEach(f=>addImageFile(f,cx,cy));
+});
+/* سحب وتكبير وحذف */
+imgsHost.addEventListener('pointerdown', e=>{
+  const el=e.target.closest('.isticker'); if(!el) return;
+  const t=tab(), o=(t.imgs||[]).find(x=>x.id===el.dataset.id); if(!o) return;
+  if(e.target.classList.contains('idel')){
+    t.imgs=t.imgs.filter(x=>x.id!==o.id); selImg=null; renderImgs(); toast('حُذفت الصورة');
+    e.stopPropagation(); e.preventDefault(); return;
+  }
+  const resizing=e.target.classList.contains('ih');
+  if(!resizing && selImg!==o.id){ selImg=o.id; renderImgs(); }
+  const s0={mx:e.clientX,my:e.clientY,x:o.x,y:o.y,w:o.w};
+  const mv=ev=>{
+    const z=tab().view.z;
+    if(resizing){
+      const d=(s0.mx-ev.clientX)/z;              // مقبض من جهة البداية (يمين): السحب لليسار يكبّر
+      o.w=Math.max(60, Math.round(s0.w+d));
+      o.x=Math.round((s0.x+s0.w)-o.w);
+    } else {
+      o.x=Math.round(s0.x+(ev.clientX-s0.mx)/z);
+      o.y=Math.round(s0.y+(ev.clientY-s0.my)/z);
+    }
+    const d=imgsHost.querySelector('.isticker[data-id="'+o.id+'"]');
+    if(d){ d.style.left=o.x+'px'; d.style.top=o.y+'px'; d.style.width=o.w+'px'; }
+  };
+  const up=()=>{ document.removeEventListener('pointermove',mv); document.removeEventListener('pointerup',up); };
+  document.addEventListener('pointermove',mv); document.addEventListener('pointerup',up);
+  e.stopPropagation(); e.preventDefault();
+});
+document.addEventListener('pointerdown', e=>{
+  if(selImg && !e.target.closest('.isticker')){ selImg=null; renderImgs(); }
+}, true);
+window.addEventListener('keydown', e=>{
+  if(!selImg) return;
+  const ae=document.activeElement;
+  if(ae && (ae.matches('input,textarea')||ae.isContentEditable)) return;
+  if(e.key==='Delete'||e.key==='Backspace'){
+    const t=tab(); t.imgs=(t.imgs||[]).filter(x=>x.id!==selImg); selImg=null; renderImgs(); e.preventDefault();
+  } else if(e.key==='Escape'){ selImg=null; renderImgs(); }
 });
 
 /* ---------- تعرّف الكتابة (خدمة حبر جوجل المجانية) ---------- */
