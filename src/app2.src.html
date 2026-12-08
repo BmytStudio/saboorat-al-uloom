@@ -82,11 +82,12 @@ header{
 
 /* ---------- tool rail ---------- */
 .rail{position:absolute;top:112px;right:12px;z-index:15;width:auto;padding:8px;display:grid;grid-template-columns:repeat(2,1fr);gap:5px;
-  max-height:calc(100% - 124px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(31,39,51,.2) transparent;
+  max-height:calc(100% - 200px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(31,39,51,.2) transparent;
   background:rgba(255,255,255,.9);border:1px solid rgba(255,255,255,.9);border-radius:18px;box-shadow:var(--sh);backdrop-filter:blur(10px)}
+.railTools{display:contents}
 .rail::-webkit-scrollbar{width:6px}
 .rail::-webkit-scrollbar-thumb{background:rgba(31,39,51,.18);border-radius:6px}
-.tool{position:relative;width:100%;height:42px;border-radius:13px;display:grid;place-items:center;color:#54606D;
+.tool{position:relative;width:100%;height:40px;border-radius:13px;display:grid;place-items:center;color:#54606D;
   transition:background var(--t),color var(--t),transform var(--t)}
 .tool svg{width:21px;height:21px}
 .tool:hover{background:#F4F2EC;transform:translateY(-1px)}
@@ -95,8 +96,9 @@ header{
 .sep{grid-column:1/-1;height:1px;background:var(--line);margin:3px 2px}
 
 /* palette */
-.palette{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;justify-items:center;padding-top:8px;border-top:1px solid var(--line);margin-top:2px}
-.sw{width:28px;height:28px;border-radius:9px;border:2px solid rgba(255,255,255,.9);box-shadow:0 0 0 1px rgba(31,39,51,.12);
+.palette{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;justify-items:center;padding-top:8px;border-top:1px solid var(--line);margin-top:2px;
+  position:sticky;bottom:0;z-index:2;background:rgba(255,255,255,.98);backdrop-filter:blur(6px);border-radius:0 0 14px 14px;padding-bottom:2px}
+.sw{width:24px;height:24px;border-radius:8px;border:2px solid rgba(255,255,255,.9);box-shadow:0 0 0 1px rgba(31,39,51,.12);
   transition:transform var(--t),box-shadow var(--t)}
 .sw:hover{transform:scale(1.08)}
 .sw.active{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--accent);transform:scale(1.06)}
@@ -383,8 +385,10 @@ body.focus #viewport{border-radius:0;box-shadow:none}
 #fabWrap path:hover{opacity:.88}
 #fabWrap .ic{position:absolute;display:grid;place-items:center;pointer-events:none;color:#fff;width:24px;height:24px}
 #fabWrap .ic svg{width:19px;height:19px}
-#fabWrap .ic.all{left:29px;top:16px}
-#fabWrap .ic.pen{left:9px;top:16px}
+#fabWrap .ic{width:26px;height:26px;top:15px}
+#fabWrap .ic svg{width:21px;height:21px}
+#fabWrap .ic.all{left:26px}    /* مركز نصف إخفاء الأدوات */
+#fabWrap .ic.pen{left:4px}     /* مركز نصف أدوات الكتابة */
 #quickPen[hidden]{display:none}
 #quickPen{position:fixed;left:76px;bottom:96px;z-index:46;background:#fff;border-radius:18px;padding:12px;
   box-shadow:0 18px 40px rgba(31,39,51,.2);display:grid;gap:10px;width:224px}
@@ -452,7 +456,6 @@ body.focus #viewport{border-radius:0;box-shadow:none}
   .pager .pgbox{gap:2px}
   .pager .pgbox input{width:38px;height:30px;font-size:13px;border-radius:8px}
   .pager .pgbox .pgsep,.pager .pgbox #pageLbl{font-size:12px}
-  #dock #imgCard{order:-1}   /* بطاقة الصورة أول الدرج على الجوال */
   .brand{padding-inline-end:2px}
   #tabs{top:58px;right:8px;left:auto;max-width:calc(100% - 16px);height:34px}
   .tab{padding:6px 9px;font-size:11.5px}
@@ -460,15 +463,17 @@ body.focus #viewport{border-radius:0;box-shadow:none}
   #fabWrap{left:8px;top:104px;bottom:auto;width:50px;height:50px}
   #fabWrap svg{width:50px;height:50px}
   #quickPen{left:8px;top:160px;bottom:auto;width:min(84vw,240px)}
-  .rail{display:flex;top:auto;left:8px;right:8px;bottom:78px;width:auto;max-height:none;overflow:visible;flex-direction:row;align-items:center;flex-wrap:wrap;
-    justify-content:center;overflow:visible;padding:6px 8px;gap:4px;border-radius:16px}
+  .rail{display:flex;top:auto;left:8px;right:8px;bottom:78px;width:auto;max-height:none;overflow:visible;flex-direction:column;align-items:stretch;
+    justify-content:flex-start;padding:5px 6px;gap:4px;border-radius:16px}
+  .railTools{display:flex;flex-direction:row;align-items:center;gap:4px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;width:100%}
+  .railTools::-webkit-scrollbar{display:none}
   .rail::-webkit-scrollbar{display:none}
   .rail .sep{display:none}
   .rail{gap:3px}
   .tool{width:39px;height:39px;flex:none}
   .tool .tip{display:none}
-  .palette{display:flex;align-items:center;gap:4px;border-top:1px solid var(--line);border-right:0;
-    padding:6px 0 0;margin:2px 0 0;flex:1 0 100%;justify-content:center}
+  .palette{display:flex;align-items:center;gap:4px;border-top:0;border-right:0;
+    padding:0;margin:0;flex:none;justify-content:center}
   #swatches{display:flex;gap:4px}
   .sw{width:23px;height:23px;flex:none}
   .sizes{display:flex;gap:2px;padding:0;width:auto;border:0;flex:none;grid-template-columns:none}
@@ -594,6 +599,17 @@ body.focus #viewport{border-radius:0;box-shadow:none}
 #gridPop button svg{width:34px;height:34px;stroke:#2C7FB8}
 
 
+/* ---------- نافذة الكتابة: حجم الخط ---------- */
+#textPop{position:fixed;z-index:70;background:#fff;border-radius:14px;box-shadow:0 12px 30px rgba(31,39,51,.18);
+  padding:9px;display:flex;flex-direction:column;gap:8px;width:212px;direction:rtl;font-family:inherit}
+#textPop[hidden]{display:none}
+#textPop .tp-row{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#textPop .tp-row button{width:54px;height:38px;border-radius:10px;background:#F6F4EE;font:inherit;font-weight:700;font-size:15px;color:#37474F;border:1px solid #e6e1d6;cursor:pointer}
+#textPop #tpSize{font-size:15px;font-weight:700;color:#1F2733;min-width:44px;text-align:center;font-variant-numeric:tabular-nums}
+#textPop #tpAdd{height:40px;border-radius:10px;background:var(--accent);color:#fff;font:inherit;font-weight:700;border:0;cursor:pointer}
+#textPop .tp-hint{font-size:10.5px;color:#8a8578;line-height:1.7;text-align:center}
+body.handmode #inkCanvas{cursor:grab}
+
 /* ---------- أداة التحديد: رأس مؤشر ---------- */
 body.selmode #inkCanvas{cursor:default}
 #selBar{position:fixed;z-index:72;direction:rtl;background:rgba(255,253,248,.985);border:1px solid #e2dccf;
@@ -645,13 +661,17 @@ body.selmode #inkCanvas{cursor:default}
   </div>
 
   <div class="zoomctl">
-    <button id="zOut" title="تصغير (-)">−</button>
-    <button id="zIn" title="تكبير (+)">+</button>
+    <button id="zOut" title="تصغير السبورة (−)"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.4 15.4L21 21"/><path d="M7.5 10.5h6"/></svg></button>
+    <button id="zIn" title="تكبير السبورة (+)"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.4 15.4L21 21"/><path d="M7.5 10.5h6M10.5 7.5v6"/></svg></button>
     <button id="zFit" title="ملاءمة الشاشة (0)">⤢</button>
   </div>
 
   <div class="spacer"></div>
 
+  <button class="hbtn" id="fileCard" title="الملف: حفظ · استيراد · تصدير">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h9l5 5v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M8 3v6h7"/><path d="M8 14h8M8 17h5"/></svg>
+    الملف
+  </button>
   <button class="hbtn" id="gridBtn" title="ورق مربعات (G)">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>
     ورق مربعات
@@ -662,6 +682,7 @@ body.selmode #inkCanvas{cursor:default}
 </header>
 
 <div class="rail">
+  <div class="railTools">
   <button class="tool active" data-tool="pen" title="قلم صلب"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z"/></svg><span class="tip">قلم صلب</span></button>
   <button class="tool" data-tool="brush" title="قلم فرشاة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3l7 7-6.5 6.5a4 4 0 0 1-2.8 1.2H8l-3 3-1-1 3-3v-3.7a4 4 0 0 1 1.2-2.8z"/></svg><span class="tip">قلم فرشاة</span></button>
   <button class="tool" data-tool="hi" title="هايلايتر"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h7"/><path d="M14 4l6 6-7 7H8l-2-2z"/><path d="M14 4l6 6"/></svg><span class="tip">هايلايتر</span></button>
@@ -676,9 +697,16 @@ body.selmode #inkCanvas{cursor:default}
   <button class="tool" data-tool="map" title="خريطة مفاهيم"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="5" rx="1.4"/><rect x="2.5" y="16" width="6" height="5" rx="1.4"/><rect x="15.5" y="16" width="6" height="5" rx="1.4"/><path d="M12 8v4M12 12H5.5v4M12 12h6.5v4"/></svg><span class="tip">خريطة مفاهيم</span></button>
   <button class="tool" data-tool="zone" title="بطاقات: منطقة إجابة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2" stroke-dasharray="4 3"/><path d="M8 12h8M12 9v6"/></svg><span class="tip">بطاقات التسمية: ارسم منطقة</span></button>
   <div class="sep"></div>
+  <button class="tool" data-tool="hand" title="يد: تحريك مساحة العمل"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12V5.5a1.6 1.6 0 0 1 3.2 0V11"/><path d="M11.2 11V4.6a1.6 1.6 0 0 1 3.2 0V11"/><path d="M14.4 11V6.2a1.6 1.6 0 0 1 3.2 0V14c0 3.4-2.4 6-5.8 6h-1.2c-1.7 0-2.9-.8-3.8-2.2L5 13.2a1.6 1.6 0 0 1 2.4-2.1L8 11.6"/></svg><span class="tip">يد: تحريك مساحة العمل</span></button>
+  <button class="tool" id="hwCard" title="كتابة نص (T)"><span style="font-family:Georgia,serif;font-weight:700;font-size:19px;line-height:1">T</span><span class="tip">كتابة نص — مع تكبير وتصغير الخط</span></button>
+  <button class="tool" id="iconsCard" title="أيقونات المنهج"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.2"/><ellipse cx="12" cy="12" rx="9" ry="4"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(120 12 12)"/></svg><span class="tip">أيقونات المنهج</span></button>
+  <button class="tool" id="imgCard" title="إدراج صورة (لصق أو ملف)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l4.5-4.5 3.5 3.5 3-3L20 17"/></svg><span class="tip">إدراج صورة: لصق أو ملف</span></button>
+  <button class="tool" id="calcCard" title="الحاسبة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h3M13 12h3M8 16h3M13 16h3"/></svg><span class="tip">الحاسبة</span></button>
+  <div class="sep"></div>
   <button class="tool" id="undoBtn" title="تراجع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h9a7 7 0 0 1 0 14h-3"/></svg><span class="tip">تراجع</span></button>
   <button class="tool" id="clearBtn" title="مسح الصفحة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13"/></svg><span class="tip">مسح الصفحة</span></button>
   <button class="tool" id="layersBtn" title="الطبقات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg><span class="tip">الطبقات</span></button>
+  </div>
   <div class="palette" id="palette">
     <button id="wheelBtn" title="عجلة الألوان"><span id="wheelDot"></span></button>
     <div id="swatches" style="display:contents"></div>
@@ -788,30 +816,10 @@ body.selmode #inkCanvas{cursor:default}
     <div style="text-align:right"><div class="lbl">المجموعات</div><div class="val" style="font-size:14px">توزيع</div></div>
   </button>
 
-  <button class="dock-card" id="hwCard">
-    <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#C2455E" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M6 16l8.5-8.5a2 2 0 0 1 3 3L9 19l-4 1z"/><path d="M14 6l4 4"/></svg>
-    <div style="text-align:right"><div class="lbl">كتابة</div><div class="val" style="font-size:14px">نص</div></div>
-  </button>
 
-  <button class="dock-card" id="imgCard">
-    <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#2F9E6B" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l4.5-4.5 3.5 3.5 3-3L20 17"/></svg>
-    <div style="text-align:right"><div class="lbl">صورة</div><div class="val" style="font-size:14px">لصق أو ملف</div></div>
-  </button>
 
-  <button class="dock-card" id="iconsCard">
-    <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#5B5BD6" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.2"/><ellipse cx="12" cy="12" rx="9" ry="4"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(120 12 12)"/></svg>
-    <div style="text-align:right"><div class="lbl">أيقونات</div><div class="val" style="font-size:14px">المنهج</div></div>
-  </button>
 
-  <button class="dock-card" id="calcCard">
-    <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#D9982F" stroke-width="1.7" stroke-linecap="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h3M13 12h3M8 16h3M13 16h3"/></svg>
-    <div style="text-align:right"><div class="lbl">الحاسبة</div><div class="val" style="font-size:14px">معادلات</div></div>
-  </button>
 
-  <button class="dock-card" id="fileCard">
-    <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#2F9E6B" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>
-    <div style="text-align:right"><div class="lbl">الملف</div><div class="val" style="font-size:14px">حفظ</div></div>
-  </button>
 
   <div class="spacer"></div>
   <div style="font-size:11px;color:var(--muted);text-align:left;line-height:1.9">
@@ -954,6 +962,16 @@ body.selmode #inkCanvas{cursor:default}
 
 <div id="layersPanel" hidden></div>
 <div class="ov" id="sigView" hidden></div>
+
+<div id="textPop" hidden>
+  <div class="tp-row">
+    <button id="tpPlus" title="تكبير الخط">أ+</button>
+    <b id="tpSize">24</b>
+    <button id="tpMinus" title="تصغير الخط">أ−</button>
+  </div>
+  <button id="tpAdd">أضف نصاً</button>
+  <div class="tp-hint">أو انقر نصاً موجوداً بمؤشر التحديد ثم كبّر من الشريط</div>
+</div>
 
 <div class="shapes-pop" id="shapesPop" hidden>
   <button data-shape="line" title="خط"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20L20 4"/></svg></button>
@@ -1206,7 +1224,7 @@ const ICONS={ board:'<path d="M4 4h16v12H4z"/><path d="M8 20h8M12 16v4"/>',
               pdf:'<path d="M6 3h8l4 4v14H6z"/><path d="M9 12h6M9 16h4"/>' };
 function newTabObj(kind,name){
   return { kind, name, view:{x:0,y:0,z:1}, page:0, total:0, strokes:[], nodes:[], links:[], zones:[], icons:[], texts:[],
-           layers:[{id:1,name:'طبقة ١',visible:true}], activeLayer:1, layerSeq:2, imgs:[],
+           layers:[{id:1,name:'طبقة 1',visible:true}], activeLayer:1, layerSeq:2, imgs:[],
            pageEl:null, doc:null, pageW:0, pageH:0, pdfCache:new Map(), thumbs:new Map(), thCards:null, thTok:0 };
 }
 function addTab(t){
@@ -1755,7 +1773,7 @@ function renderLayers(){
     p.appendChild(row);
   });
   const add=document.createElement('button'); add.className='add'; add.textContent='+ طبقة جديدة';
-  add.onclick=()=>{ const id=t.layerSeq++; t.layers.push({id,name:'طبقة '+t.layers.length+1,visible:true}); t.activeLayer=id; renderLayers(); };
+  add.onclick=()=>{ const id=t.layerSeq++; t.layers.push({id,name:'طبقة '+(t.layers.length+1),visible:true}); t.activeLayer=id; renderLayers(); };
   p.appendChild(add);
   $('#lyrClose').onclick=()=>p.hidden=true;
 }
@@ -2439,6 +2457,7 @@ $('#openPdf').onclick=()=>$('#filePdf').click();
 function setToolUI(t){
   $$('.tool[data-tool]').forEach(b=>b.classList.toggle('active', b.dataset.tool===t));
   viewport.classList.toggle('map-mode', t==='map');
+  document.body.classList.toggle('handmode', t==='hand');
   if(typeof mapPanelSync==='function') mapPanelSync();
 }
 
@@ -2779,7 +2798,7 @@ function tabFromData(td, fallbackName){
   const t=newTabObj(td.kind, td.name||fallbackName||'درس');
   Object.assign(t,{view:td.view||{x:0,y:0,z:1},page:td.page||0,total:td.total||0,pageW:td.pageW||0,pageH:td.pageH||0,
     strokes:td.strokes||[],nodes:td.nodes||[],links:td.links||[],zones:td.zones||[],icons:td.icons||[],texts:td.texts||[],imgs:td.imgs||[],
-    layers:td.layers||[{id:1,name:'طبقة ١',visible:true}],map:td.map||null,
+    layers:td.layers||[{id:1,name:'طبقة 1',visible:true}],map:td.map||null,
     activeLayer:td.activeLayer||1,layerSeq:td.layerSeq||2,mediaName:td.mediaName||''});
   addTab(t);
   if(t.kind!=='board'){
@@ -3806,13 +3825,41 @@ function openIconPop(ic, el){
 document.addEventListener('pointerdown', e=>{ const p=$('#icPop'); if(p && !p.hidden && !e.target.closest('#icPop') && !e.target.closest('.sticker')) closeIconPop(); }, true);
 
 /* ---------- صناديق النص ---------- */
+let TXT_FS=24;
+function openTextPop(btn){
+  const p=$('#textPop'); p.hidden=!p.hidden; if(p.hidden) return;
+  $('#tpSize').textContent=TXT_FS;
+  $('#tpAdd').textContent = (SEL && SEL.kind==='text') ? 'عدّل النص المحدد' : 'أضف نصاً';
+  const r=btn.getBoundingClientRect(), w=212, h=p.offsetHeight||120;
+  let L=r.left-w-10;
+  if(L<8) L=Math.min(innerWidth-w-8, r.right+10);
+  let T=Math.min(Math.max(8, r.top), innerHeight-h-8);
+  p.style.left=L+'px'; p.style.top=T+'px';
+}
+function setTxtSize(v){
+  TXT_FS=Math.max(10,Math.min(140,Math.round(v)));
+  $('#tpSize').textContent=TXT_FS;
+  if(SEL && SEL.kind==='text'){ SEL.obj.fs=TXT_FS; selSyncDom(); selBarSync(); redraw(); selPlaceBar(); }
+}
+$('#tpPlus').onclick=()=>setTxtSize(TXT_FS+4);
+$('#tpMinus').onclick=()=>setTxtSize(TXT_FS-4);
+$('#tpAdd').onclick=()=>{
+  if(SEL && SEL.kind==='text'){ $('#textPop').hidden=true; toast('حجم النص: '+TXT_FS); return; }
+  addText('نص', TXT_FS); $('#textPop').hidden=true;
+};
+document.addEventListener('pointerdown', e=>{
+  const p=$('#textPop'); if(!p || p.hidden) return;
+  if(e.target.closest('#textPop') || e.target.closest('#hwCard')) return;
+  p.hidden=true;
+}, true);
 const textsHost=$('#textsLayer');
 let selTxt=null;
-function addText(txt){
+function addText(txt, fs){
   const t=tab(), v=t.view;
   const cx=(VW/2-v.x)/v.z, cy=(VH/2-v.y)/v.z;
   t.texts=t.texts||[];
-  t.texts.push({id:'t'+Date.now()+Math.random().toString(36).slice(2,5), s:txt, x:Math.round(cx-60), y:Math.round(cy-18), fs:24});
+  const size=Math.max(10,Math.min(140,Math.round(fs||TXT_FS||24)));
+  t.texts.push({id:'t'+Date.now()+Math.random().toString(36).slice(2,5), s:txt, x:Math.round(cx-60), y:Math.round(cy-18), fs:size});
   renderTexts();
   toast('أُضيف النص — اسحبه أو انقر عليه مرتين لتعديله');
 }
@@ -4171,7 +4218,7 @@ hwCv.addEventListener('pointermove', e=>{
 hwCv.addEventListener('pointerup', ()=>{ hwCur=null; });
 /* تعرّف الكتابة مُلغى مؤقتاً (حتى نجد حلاً مناسباً) — الزر يضيف صندوق نص مباشرة */
 const HW_ENABLED=false;
-$('#hwCard').onclick=()=>{ if(HW_ENABLED){ $('#hwModal').hidden=false; hwReset(); } else { addText('نص'); } };
+$('#hwCard').onclick=()=>{ if(HW_ENABLED){ $('#hwModal').hidden=false; hwReset(); } else { openTextPop($('#hwCard')); } };
 $('#hwClose').onclick=()=>{ $('#hwModal').hidden=true; };
 $('#hwClear').onclick=hwReset;
 $('#hwText').onclick=()=>{ $('#hwModal').hidden=true; addText('نص'); };
@@ -4464,6 +4511,7 @@ function selBarSync(){
   const canFill = SEL.kind==='stroke' && o.t!=='erase';
   const fb=$('#sbFill');
   if(fb){ fb.hidden = !canFill; if(canFill) fb.classList.toggle('on', !!o.fill); }
+  if(SEL.kind==='text' && o.fs){ TXT_FS=Math.round(o.fs); const tsz=$('#tpSize'); if(tsz) tsz.textContent=TXT_FS; }
   const rot=Math.round(o.rot||0), rb=$('#sbRot');
   if(rb){
     rb.style.display = (SEL.kind==='stroke')? 'none':'';
