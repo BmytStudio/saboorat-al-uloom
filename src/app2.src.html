@@ -611,6 +611,7 @@ body.selmode #inkCanvas{cursor:default}
 #selBar input[type=range]{flex:1;accent-color:#2C7FB8}
 #selBar .sbLbl{font-size:11px;color:#7a776e;min-width:44px;font-weight:700}
 #selBar .sbBtn{font:inherit;font-weight:700;font-size:12.5px;padding:7px 10px;border-radius:9px;border:1px solid #dcd6c8;background:#fff;color:#37474F;cursor:pointer}
+#fillBtn.on{background:#E3F1F3;box-shadow:inset 0 0 0 2px #2C7FB8}
 #selBar .sbBtn.del{background:#FDECEF;border-color:#f0c3cb;color:#B33A50}
 #selBar .sbCount{font-size:11px;color:#8a8578;min-width:34px;text-align:left}
 @media (max-width:860px){
@@ -666,6 +667,7 @@ body.selmode #inkCanvas{cursor:default}
   <button class="tool" data-tool="hi" title="هايلايتر"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h7"/><path d="M14 4l6 6-7 7H8l-2-2z"/><path d="M14 4l6 6"/></svg><span class="tip">هايلايتر</span></button>
   <button class="tool" data-tool="erase" title="ممحاة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 20h12"/><path d="M15.5 3.5l5 5a1.4 1.4 0 0 1 0 2l-8.5 8.5H7l-3.5-3.5a1.4 1.4 0 0 1 0-2L13.5 3.5a1.4 1.4 0 0 1 2 0z"/></svg><span class="tip">ممحاة</span></button>
   <div class="sep"></div>
+  <button class="tool" id="fillBtn" title="تعبئة لونية للأشكال الجديدة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.6 11.2l6.6-6.6 6.6 6.6-6.6 6.6z"/><path d="M19.6 14.6c1.2 1.8 1.2 3.3 0 3.9-1.2-.6-1.2-2.1 0-3.9z"/></svg><span class="tip">تعبئة لونية: الأشكال الجديدة تُملأ بنفس اللون</span></button>
   <button class="tool" data-tool="sel" title="مؤشر التحديد"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.2l12.2 8.3-5.4 1.1-2.3 5.2z"/><path d="M13.2 13.6l4.3 4.6"/></svg><span class="tip">مؤشر التحديد: انقر أي كائن لتحريكه أو تكبيره أو تلوينه</span></button>
   <button class="tool" data-tool="shape" title="أشكال"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="9" width="9" height="9" rx="1.6"/><path d="M14 7l7 7M21 7l-7 7"/></svg><span class="tip">أشكال: خط · سهم · مستطيل · دائرة</span></button>
   <button class="tool" data-tool="ruler" title="مسطرة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/></svg><span class="tip">مسطرة أفقية/رأسية</span></button>
@@ -1009,7 +1011,7 @@ const COLORS = ['#1F2733','#C2455E','#D9982F','#2F9E6B','#2C7FB8','#5B5BD6','#9C
 const SIZES  = [2,4,7,12];
 
 const S = {
-  tool:'pen', color:COLORS[0], size:4, shape:'arrow',
+  tool:'pen', color:COLORS[0], size:4, shape:'arrow', fill:false,
   mode:'blank',            // blank | pptx | pdf
   page:0, total:0,
   names:[], used:[], noRepeat:true, classes:[], classId:null,
@@ -1089,6 +1091,9 @@ SIZES.forEach((n,i)=>{
 });
 
 /* ---------- tools ---------- */
+const fillBtn=$('#fillBtn');
+if(fillBtn){ fillBtn.onclick=()=>{ S.fill=!S.fill; fillBtn.classList.toggle('on',S.fill);
+  toast(S.fill?'التعبئة فعّالة — الأشكال الجديدة تُملأ بلون الرسم':'أُوقفت تعبئة الأشكال الجديدة'); }; }
 function setTool(t){
   if(t==='spot'){
     S.spot.on=!S.spot.on; if(S.spot.on){ S.spot.x=.5; S.spot.y=.5; }
@@ -1466,20 +1471,41 @@ function hiStroke(ctx,st){
   ctx.lineTo(last[0],last[1]);
   ctx.stroke();
 }
+function fillInk(ctx,st){
+  const pts=st.pts||[]; if(pts.length<3) return;
+  ctx.save();
+  ctx.globalCompositeOperation='source-over';
+  ctx.globalAlpha=(st.op!=null? st.op : 1);
+  ctx.shadowBlur=0;
+  ctx.fillStyle=rgbaC(st.c, st.fa!=null? st.fa : 0.30);
+  ctx.beginPath(); ctx.moveTo(pts[0][0],pts[0][1]);
+  for(let i=1;i<pts.length-1;i++){
+    const mx=(pts[i][0]+pts[i+1][0])/2, my=(pts[i][1]+pts[i+1][1])/2;
+    ctx.quadraticCurveTo(pts[i][0],pts[i][1],mx,my);
+  }
+  ctx.lineTo(pts[pts.length-1][0],pts[pts.length-1][1]);
+  ctx.closePath(); ctx.fill(); ctx.restore();
+}
 function drawShape(ctx,st){
   const a=st.pts[0], b=st.pts[1]||st.pts[0];
   const [x1,y1]=a, [x2,y2]=b;
   ctx.save(); ctx.globalCompositeOperation='source-over'; ctx.globalAlpha=(st.op!=null? st.op : 1);
   ctx.strokeStyle=st.c; ctx.lineWidth=st.s; ctx.lineCap='round'; ctx.lineJoin='round'; ctx.shadowBlur=0;
-  if(st.shape==='tri'){
-    const T=(st.pts && st.pts.length>=3)? st.pts
-      : [[(x1+x2)/2, Math.min(y1,y2)], [Math.max(x1,x2), Math.max(y1,y2)], [Math.min(x1,x2), Math.max(y1,y2)]];
-    ctx.beginPath(); ctx.moveTo(T[0][0],T[0][1]);
-    ctx.lineTo(T[1][0],T[1][1]); ctx.lineTo(T[2][0],T[2][1]);
-    ctx.closePath(); ctx.stroke();
+  const closed = (st.shape==='tri'||st.shape==='rect'||st.shape==='circle');
+  if(closed){
+    ctx.beginPath();
+    if(st.shape==='tri'){
+      const T=(st.pts && st.pts.length>=3)? st.pts
+        : [[(x1+x2)/2, Math.min(y1,y2)], [Math.max(x1,x2), Math.max(y1,y2)], [Math.min(x1,x2), Math.max(y1,y2)]];
+      ctx.moveTo(T[0][0],T[0][1]);
+      ctx.lineTo(T[1][0],T[1][1]); ctx.lineTo(T[2][0],T[2][1]);
+      ctx.closePath();
+    }
+    else if(st.shape==='rect'){ ctx.rect(Math.min(x1,x2),Math.min(y1,y2),Math.abs(x2-x1),Math.abs(y2-y1)); }
+    else { ctx.ellipse((x1+x2)/2,(y1+y2)/2,Math.abs(x2-x1)/2,Math.abs(y2-y1)/2,0,0,7); }
+    if(st.fill){ ctx.fillStyle=rgbaC(st.c, st.fa!=null? st.fa : 0.30); ctx.fill(); }
+    ctx.stroke();
   }
-  else if(st.shape==='rect'){ ctx.strokeRect(Math.min(x1,x2),Math.min(y1,y2),Math.abs(x2-x1),Math.abs(y2-y1)); }
-  else if(st.shape==='circle'){ ctx.beginPath(); ctx.ellipse((x1+x2)/2,(y1+y2)/2,Math.abs(x2-x1)/2,Math.abs(y2-y1)/2,0,0,7); ctx.stroke(); }
   else {
     ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
     if(st.shape==='arrow'){
@@ -1518,6 +1544,7 @@ function redraw(){
       if(st.page!==pageKey()||(st.layer||1)!==L.id) continue;
       any=true;
       if(st.t==='shape'){ drawShape(tx,st); continue; }
+      if(st.fill && st.t!=='erase') fillInk(tx,st);
       styleFor(st,tx);
       if(st.t==='hi'){ hiStroke(tx,st); continue; }
       if(st.pts.length===1){ dot(tx,st,st.pts[0]); continue; }
@@ -1616,7 +1643,7 @@ ink.addEventListener('pointerdown', e=>{
   drawing=true; downAt=performance.now(); downPt=[e.clientX,e.clientY];
   if($('#hint')) $('#hint').style.display='none';
   const p=worldPt(e).concat([e.pressure?Math.min(1,Math.max(.05,e.pressure)):.55]);
-  if(S.tool==='shape'){ cur={t:'shape',shape:S.shape,c:S.color,s:S.size,page:pageKey(),layer:tab().activeLayer,pts:[p,p]}; lastPt=p; e.preventDefault(); return; }
+  if(S.tool==='shape'){ cur={t:'shape',shape:S.shape,c:S.color,s:S.size,fill:S.fill?1:0,page:pageKey(),layer:tab().activeLayer,pts:[p,p]}; lastPt=p; e.preventDefault(); return; }
   cur={t:S.tool==='erase'?'erase':S.tool,c:S.color,s:S.size,ha:S.tool==='hi'?(S.hiA||0.10):undefined,page:pageKey(),layer:tab().activeLayer,pts:[p]};
   lastPt=p;
   const ctx=inkCtx(); setWorld(ctx); styleFor(cur,ctx);
@@ -2629,6 +2656,7 @@ function paintStrokes(ctx,t,page,skipErase){
       if(st.page!==page || (st.layer||1)!==L.id) continue;
       if(st.t==='erase' && skipErase) continue;
       if(st.t==='shape'){ drawShape(ctx,st); continue; }
+      if(st.fill && st.t!=='erase') fillInk(ctx,st);
       ctx.save(); styleFor(st,ctx);
       if(st.t==='hi'){ hiStroke(ctx,st); ctx.restore(); continue; }
       if(st.pts.length===1){ dot(ctx,st,st.pts[0]); ctx.restore(); continue; }
@@ -3719,6 +3747,7 @@ function renderIcons(){
     const b=document.createElement('button'); b.className='sx'; b.title='حذف'; b.textContent='✕'; d.appendChild(b);
     const hh=document.createElement('span'); hh.className='ih'; hh.title='اسحب للتكبير والتصغير'; d.appendChild(hh);
     if(ic.op!=null) d.style.opacity=ic.op;
+    if(ic.rot) d.style.transform='rotate('+ic.rot+'deg)';
     if(!it && ic.c1) d.style.color=ic.c1;
     if(selIcon===ic.id) d.classList.add('sel');
     iconsHost.appendChild(d);
@@ -3797,6 +3826,7 @@ function renderTexts(){
     if(x.w) d.style.width=x.w+'px';
     d.textContent=x.s;
     if(x.c) d.style.color=x.c;
+    if(x.rot) d.style.transform='rotate('+x.rot+'deg)';
     if(x.op!=null) d.style.opacity=x.op;
     const hh=document.createElement('span'); hh.className='th'; hh.title='اسحب لتحديد العرض — اسحب لليمين كثيراً يرجع سطراً تلقائياً';
     d.appendChild(hh);
@@ -3854,6 +3884,7 @@ function renderImgs(){
     d.style.left=o.x+'px'; d.style.top=o.y+'px'; d.style.width=o.w+'px';
     d.innerHTML='<img src="'+o.src+'" alt="" draggable="false"><span class="ih" title="تكبير"></span><span class="idel" title="حذف">✕</span>';
     if(o.op!=null) d.style.opacity=o.op;
+    if(o.rot) d.style.transform='rotate('+o.rot+'deg)';
     imgsHost.appendChild(d);
   });
 }
@@ -4210,7 +4241,26 @@ setTimeout(()=>{
 var SEL=null, selDrag=null;   /* var: تُقرأ من redraw قبل تهيئة الوحدة */
 const SEL_SW=['#1F2733','#C2455E','#D9982F','#2F9E6B','#2C7FB8','#5B5BD6','#9C5BB5','#FFFFFF'];
 function selKindName(k){ return ({stroke:'رسمة',text:'نص',icon:'أيقونة',img:'صورة',shape:'شكل'})[k]||'عنصر'; }
-function selCorners(b){ return [[b.x,b.y],[b.x+b.w,b.y],[b.x,b.y+b.h],[b.x+b.w,b.y+b.h]]; }
+function selCorners(b){
+  const th=b.rot||0, cx=b.x+b.w/2, cy=b.y+b.h/2;
+  const raw=[[b.x,b.y],[b.x+b.w,b.y],[b.x,b.y+b.h],[b.x+b.w,b.y+b.h]];
+  if(!th) return raw;
+  const c=Math.cos(th), s=Math.sin(th);
+  return raw.map(q=>[cx+(q[0]-cx)*c-(q[1]-cy)*s, cy+(q[0]-cx)*s+(q[1]-cy)*c]);
+}
+/* نقطة الشاشة/العالم → الإحداثيات غير المدوّرة للصندوق */
+function selInv(b,wx,wy){
+  const th=b.rot||0, cx=b.x+b.w/2, cy=b.y+b.h/2;
+  if(!th) return [wx,wy];
+  const c=Math.cos(-th), s=Math.sin(-th);
+  return [cx+(wx-cx)*c-(wy-cy)*s, cy+(wx-cx)*s+(wy-cy)*c];
+}
+function selRotHandle(b,cs){
+  cs=cs||selCorners(b);
+  const cx=b.x+b.w/2, cy=b.y+b.h/2, c=cs[1];
+  const dx=c[0]-cx, dy=c[1]-cy, L=Math.hypot(dx,dy)||1, off=30/tab().view.z;
+  return [c[0]+dx/L*off, c[1]+dy/L*off];
+}
 function selTextEl(o){ return textsHost? textsHost.querySelector('.tsticker[data-id="'+o.id+'"]') : null; }
 function selBoxOf(){
   if(!SEL) return null;
@@ -4222,13 +4272,13 @@ function selBoxOf(){
     const pad=Math.max(7,(o.s||4)*(o.t==='hi'?2.6:o.t==='shape'?1.3:0.9))+2;
     return {x:x0-pad, y:y0-pad, w:(x1-x0)+2*pad, h:(y1-y0)+2*pad};
   }
-  if(SEL.kind==='icon') return {x:o.x,y:o.y,w:o.s,h:o.s};
-  if(SEL.kind==='img')  return {x:o.x,y:o.y,w:o.w,h:Math.round(o.w*(o.ar||.75))};
+  if(SEL.kind==='icon') return {x:o.x,y:o.y,w:o.s,h:o.s,rot:(o.rot||0)*Math.PI/180};
+  if(SEL.kind==='img')  return {x:o.x,y:o.y,w:o.w,h:Math.round(o.w*(o.ar||.75)),rot:(o.rot||0)*Math.PI/180};
   if(SEL.kind==='text'){
     const el=selTextEl(o);
     const w=el? el.offsetWidth : Math.max(70,(String(o.s||'نص').length*((o.fs||24)*0.62)));
     const h=el? el.offsetHeight : Math.round((o.fs||24)*1.5);
-    return {x:o.x,y:o.y,w,h};
+    return {x:o.x,y:o.y,w,h,rot:(o.rot||0)*Math.PI/180};
   }
   return null;
 }
@@ -4238,14 +4288,29 @@ function selDraw(ctx){
   ctx.save();
   ctx.setTransform(z*d,0,0,z*d,v.x*d,v.y*d);
   ctx.globalAlpha=1; ctx.globalCompositeOperation='source-over'; ctx.shadowBlur=0;
+  const cs=selCorners(b);
   ctx.strokeStyle='#2C7FB8'; ctx.lineWidth=1.6/z; ctx.setLineDash([7/z,5/z]);
-  ctx.strokeRect(b.x,b.y,b.w,b.h);
+  ctx.beginPath(); ctx.moveTo(cs[0][0],cs[0][1]); ctx.lineTo(cs[1][0],cs[1][1]);
+  ctx.lineTo(cs[3][0],cs[3][1]); ctx.lineTo(cs[2][0],cs[2][1]); ctx.closePath(); ctx.stroke();
   ctx.setLineDash([]);
   const r=6.5/z;
-  for(const c of selCorners(b)){
+  for(const c of cs){
     ctx.beginPath(); ctx.rect(c[0]-r,c[1]-r,2*r,2*r);
-    ctx.fillStyle='#fff'; ctx.fill(); ctx.lineWidth=1.6/z; ctx.stroke();
+    ctx.fillStyle='#fff'; ctx.fill(); ctx.lineWidth=1.6/z; ctx.strokeStyle='#2C7FB8'; ctx.stroke();
   }
+  /* مقبض التدوير: سهم دائري يبعد عن الزاوية العليا بضع بكسلات */
+  const rh=selRotHandle(b,cs), rr=9/z;
+  ctx.beginPath(); ctx.moveTo(cs[1][0],cs[1][1]); ctx.lineTo(rh[0],rh[1]);
+  ctx.strokeStyle='#A9BFC6'; ctx.lineWidth=1.1/z; ctx.stroke();
+  ctx.beginPath(); ctx.arc(rh[0],rh[1],rr,0,7); ctx.fillStyle='#fff'; ctx.fill();
+  ctx.strokeStyle='#2C7FB8'; ctx.lineWidth=1.7/z; ctx.stroke();
+  ctx.beginPath(); ctx.arc(rh[0],rh[1],rr*0.5, Math.PI*0.35, Math.PI*1.85);
+  ctx.strokeStyle='#2C7FB8'; ctx.lineWidth=1.7/z; ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(rh[0]+rr*0.5*Math.cos(Math.PI*1.85), rh[1]+rr*0.5*Math.sin(Math.PI*1.85));
+  ctx.lineTo(rh[0]+rr*0.5*Math.cos(Math.PI*1.85)+3.4/z, rh[1]+rr*0.5*Math.sin(Math.PI*1.85)-1.2/z);
+  ctx.lineTo(rh[0]+rr*0.5*Math.cos(Math.PI*1.85)-1.4/z, rh[1]+rr*0.5*Math.sin(Math.PI*1.85)-3.2/z);
+  ctx.closePath(); ctx.fillStyle='#2C7FB8'; ctx.fill();
   ctx.restore();
 }
 function selHandleAt(wx,wy){
@@ -4255,7 +4320,15 @@ function selHandleAt(wx,wy){
   for(let i=0;i<4;i++){ if(Math.abs(wx-cs[i][0])<=r && Math.abs(wy-cs[i][1])<=r) return i; }
   return -1;
 }
-function selInBox(b,wx,wy){ const p=6/tab().view.z; return wx>=b.x-p && wx<=b.x+b.w+p && wy>=b.y-p && wy<=b.y+b.h+p; }
+function selInBox(b,wx,wy){
+  const p=6/tab().view.z, q=selInv(b,wx,wy);
+  return q[0]>=b.x-p && q[0]<=b.x+b.w+p && q[1]>=b.y-p && q[1]<=b.y+b.h+p;
+}
+function selRotAt(wx,wy){
+  const b=selBoxOf(); if(!b) return false;
+  const h=selRotHandle(b), r=Math.max(12, 16/tab().view.z);
+  return Math.hypot(wx-h[0], wy-h[1])<=r;
+}
 function selDistSeg(px,py,ax,ay,bx,by){
   const dx=bx-ax, dy=by-ay, L=dx*dx+dy*dy;
   let k = L? ((px-ax)*dx+(py-ay)*dy)/L : 0; k=Math.max(0,Math.min(1,k));
@@ -4281,6 +4354,28 @@ function selShapeSegs(st){
   }
   return [[a[0],a[1],b[0],b[1]]];
 }
+function selInPoly(pts,wx,wy){
+  let inside=false;
+  for(let i=0,j=pts.length-1;i<pts.length;j=i++){
+    const xi=pts[i][0], yi=pts[i][1], xj=pts[j][0], yj=pts[j][1];
+    if(((yi>wy)!==(yj>wy)) && (wx < (xj-xi)*(wy-yi)/((yj-yi)||1e-9)+xi)) inside=!inside;
+  }
+  return inside;
+}
+function selPointInShape(st,wx,wy){
+  const a=st.pts[0], b=st.pts[1]||a;
+  const x0=Math.min(a[0],b[0]), x1=Math.max(a[0],b[0]), y0=Math.min(a[1],b[1]), y1=Math.max(a[1],b[1]);
+  if(st.shape==='rect') return wx>=x0 && wx<=x1 && wy>=y0 && wy<=y1;
+  if(st.shape==='circle'){
+    const cx=(x0+x1)/2, cy=(y0+y1)/2, rx=((x1-x0)/2)||1e-6, ry=((y1-y0)/2)||1e-6;
+    return ((wx-cx)*(wx-cx))/(rx*rx)+((wy-cy)*(wy-cy))/(ry*ry) <= 1;
+  }
+  if(st.shape==='tri'){
+    const T=(st.pts.length>=3)? st.pts : [[(a[0]+b[0])/2,y0],[x1,y1],[x0,y1]];
+    return selInPoly(T,wx,wy);
+  }
+  return false;
+}
 function selPickStroke(wx,wy){
   const t=tab(); let best=null, bestD=1e9;
   for(let i=t.strokes.length-1;i>=0;i--){
@@ -4289,9 +4384,13 @@ function selPickStroke(wx,wy){
     const L=t.layers.find(l=>l.id===(st.layer||1)); if(L && !L.visible) continue;
     const tol=Math.max(6,(st.s||4)*(st.t==='hi'?2.6:0.8))+8/t.view.z;
     let d=1e9;
-    if(st.t==='shape'){ for(const g of selShapeSegs(st)) d=Math.min(d,selDistSeg(wx,wy,g[0],g[1],g[2],g[3])); }
+    if(st.t==='shape'){
+      if(selPointInShape(st,wx,wy)) d=0;
+      else for(const g of selShapeSegs(st)) d=Math.min(d,selDistSeg(wx,wy,g[0],g[1],g[2],g[3]));
+    }
     else {
       const ps=st.pts||[];
+      if(st.fill && ps.length>2 && selInPoly(ps,wx,wy)) d=0;
       if(ps.length===1) d=Math.hypot(wx-ps[0][0],wy-ps[0][1]);
       for(let k=1;k<ps.length;k++) d=Math.min(d,selDistSeg(wx,wy,ps[k-1][0],ps[k-1][1],ps[k][0],ps[k][1]));
     }
@@ -4301,18 +4400,18 @@ function selPickStroke(wx,wy){
 }
 function selPick(wx,wy){
   const t=tab(), z=t.view.z;
+  const hit=(o,w,h)=>{ const b={x:o.x,y:o.y,w,h,rot:(o.rot||0)*Math.PI/180}; return selInBox(b,wx,wy); };
   for(let i=(t.texts||[]).length-1;i>=0;i--){
     const o=t.texts[i], el=selTextEl(o);
-    const w=el?el.offsetWidth:140, h=el?el.offsetHeight:(o.fs||24)*1.5;
-    if(wx>=o.x-4/z && wx<=o.x+w+4/z && wy>=o.y-4/z && wy<=o.y+h+4/z) return {kind:'text',obj:o};
+    if(hit(o, el?el.offsetWidth:140, el?el.offsetHeight:(o.fs||24)*1.5)) return {kind:'text',obj:o};
   }
   for(let i=(t.icons||[]).length-1;i>=0;i--){
     const o=t.icons[i];
-    if(wx>=o.x-4/z && wx<=o.x+o.s+4/z && wy>=o.y-4/z && wy<=o.y+o.s+4/z) return {kind:'icon',obj:o};
+    if(hit(o,o.s,o.s)) return {kind:'icon',obj:o};
   }
   for(let i=(t.imgs||[]).length-1;i>=0;i--){
-    const o=t.imgs[i], hh=o.w*(o.ar||.75);
-    if(wx>=o.x-4/z && wx<=o.x+o.w+4/z && wy>=o.y-4/z && wy<=o.y+hh+4/z) return {kind:'img',obj:o};
+    const o=t.imgs[i];
+    if(hit(o,o.w,Math.round(o.w*(o.ar||.75)))) return {kind:'img',obj:o};
   }
   const st=selPickStroke(wx,wy);
   if(st) return {kind:'stroke',obj:st};
@@ -4324,10 +4423,10 @@ function selEnsureBar(){
   let p=$('#selBar');
   if(!p){
     p=document.createElement('div'); p.id='selBar'; p.dir='rtl'; p.hidden=true;
-    p.innerHTML='<div class="sbTop"><b id="sbKind">عنصر</b><span class="sbCount" id="sbPos"></span><button class="sbX" id="sbX" title="إلغاء التحديد">✕</button></div>'+
+    p.innerHTML='<div class="sbTop"><b id="sbKind">عنصر</b><span class="sbCount" id="sbRot" title="اضغط لتصفير الدوران">٠°</span><span class="sbCount" id="sbPos"></span><button class="sbX" id="sbX" title="إلغاء التحديد">✕</button></div>'+
       '<div class="sbRow" id="sbColRow"><span class="sbLbl">اللون</span><div class="sbSw" id="sbSw"></div><input type="color" id="sbPick" value="#1F2733" title="لون آخر"></div>'+
       '<div class="sbRow"><span class="sbLbl">الشفافية</span><input type="range" id="sbOp" min="10" max="100" step="5"><span class="sbCount" id="sbOpV">100%</span></div>'+
-      '<div class="sbRow"><span class="sbLbl">الحجم</span><button class="sbBtn" id="sbMinus" title="تصغير">−</button><button class="sbBtn" id="sbPlus" title="تكبير">+</button><button class="sbBtn del" id="sbDel">حذف</button></div>';
+      '<div class="sbRow"><span class="sbLbl">الحجم</span><button class="sbBtn" id="sbMinus" title="تصغير">−</button><button class="sbBtn" id="sbPlus" title="تكبير">+</button><button class="sbBtn" id="sbFill" title="تعبئة لونية داخل الشكل"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><path d="M4.6 11.2l6.6-6.6 6.6 6.6-6.6 6.6z"/><path d="M19.6 14.6c1.2 1.8 1.2 3.3 0 3.9-1.2-.6-1.2-2.1 0-3.9z"/></svg> تعبئة</button><button class="sbBtn del" id="sbDel">حذف</button></div>';
     document.body.appendChild(p);
     const sw=$('#sbSw');
     SEL_SW.forEach(c=>{
@@ -4342,6 +4441,8 @@ function selEnsureBar(){
     $('#sbMinus').onclick=ev=>{ ev.stopPropagation(); selScaleBy(0.9); };
     $('#sbPlus').onclick=ev=>{ ev.stopPropagation(); selScaleBy(1/0.9); };
     $('#sbDel').onclick=ev=>{ ev.stopPropagation(); selDelete(); };
+    $('#sbFill').onclick=ev=>{ ev.stopPropagation(); selToggleFill(); };
+    $('#sbRot').onclick=ev=>{ ev.stopPropagation(); selSetRot(0); };
     p.addEventListener('pointerdown', ev=>ev.stopPropagation());
   }
   return p;
@@ -4360,6 +4461,15 @@ function selBarSync(){
   }
   const op=Math.round((o.op!=null?o.op:1)*100);
   $('#sbOp').value=op; $('#sbOpV').textContent=op+'%';
+  const canFill = SEL.kind==='stroke' && o.t!=='erase';
+  const fb=$('#sbFill');
+  if(fb){ fb.hidden = !canFill; if(canFill) fb.classList.toggle('on', !!o.fill); }
+  const rot=Math.round(o.rot||0), rb=$('#sbRot');
+  if(rb){
+    rb.style.display = (SEL.kind==='stroke')? 'none':'';
+    rb.style.opacity = rot? '1':'.45';
+    rb.textContent = rot? (rot+'°') : '٠°';
+  }
   $('#sbPos').textContent = SEL.kind==='stroke' ? '' : ('x '+Math.round(o.x)+' · y '+Math.round(o.y));
 }
 function selShowBar(){ selBarSync(); const p=selEnsureBar(); p.hidden=false; selPlaceBar(); }
@@ -4410,6 +4520,23 @@ function selSetOpacity(v){
   if(SEL.kind==='text') renderTexts(); else if(SEL.kind==='icon') renderIcons(); else if(SEL.kind==='img') renderImgs();
   selBarSync(); redraw();
 }
+function selToggleFill(){
+  if(!SEL || SEL.kind!=='stroke' || SEL.obj.t==='erase') return;
+  const o=SEL.obj; o.fill = o.fill? 0 : 1;
+  selBarSync(); redraw();
+  toast(o.fill? 'تعبئة لونية داخل العنصر' : 'أُلغيت التعبئة');
+}
+function selSetRot(deg){
+  if(!SEL) return; const o=SEL.obj;
+  if(SEL.kind==='stroke'){
+    if(!deg) return;
+    const b=selBoxOf(), cx=b.x+b.w/2, cy=b.y+b.h/2;
+    const r=deg*Math.PI/180, c=Math.cos(r), s=Math.sin(r);
+    o.pts=(o.pts||[]).map(q=>[cx+(q[0]-cx)*c-(q[1]-cy)*s, cy+(q[0]-cx)*s+(q[1]-cy)*c, q[2]]);
+    redraw(); selBarSync(); return;
+  }
+  o.rot=deg||0; selSyncDom(); redraw(); selBarSync(); selPlaceBar();
+}
 function selScaleBy(k){
   if(!SEL) return; const b=selBoxOf(); const o=SEL.obj;
   if(SEL.kind==='stroke'){
@@ -4430,16 +4557,17 @@ function selScaleBy(k){
 }
 function selSyncDom(){
   if(!SEL) return; const o=SEL.obj;
-  if(SEL.kind==='icon'){
-    const d=iconsHost&&iconsHost.querySelector('.sticker[data-id="'+o.id+'"]');
-    if(d){ d.style.left=o.x+'px'; d.style.top=o.y+'px'; d.style.width=o.s+'px'; d.style.height=o.s+'px'; }
-  } else if(SEL.kind==='img'){
-    const d=imgsHost&&imgsHost.querySelector('.isticker[data-id="'+o.id+'"]');
-    if(d){ d.style.left=o.x+'px'; d.style.top=o.y+'px'; d.style.width=o.w+'px'; }
-  } else if(SEL.kind==='text'){
-    const d=selTextEl(o);
-    if(d){ d.style.left=o.x+'px'; d.style.top=o.y+'px'; d.style.fontSize=o.fs+'px'; }
-  }
+  let d=null;
+  if(SEL.kind==='icon') d=iconsHost&&iconsHost.querySelector('.sticker[data-id="'+o.id+'"]');
+  else if(SEL.kind==='img') d=imgsHost&&imgsHost.querySelector('.isticker[data-id="'+o.id+'"]');
+  else if(SEL.kind==='text') d=selTextEl(o);
+  if(!d) return;
+  d.style.left=o.x+'px'; d.style.top=o.y+'px';
+  if(SEL.kind==='icon'){ d.style.width=o.s+'px'; d.style.height=o.s+'px'; }
+  else if(SEL.kind==='img'){ d.style.width=o.w+'px'; }
+  else if(SEL.kind==='text'){ d.style.fontSize=o.fs+'px'; }
+  d.style.transformOrigin='50% 50%';
+  d.style.transform = o.rot? 'rotate('+o.rot+'deg)':'' ;
 }
 function selDelete(){
   if(!SEL) return; const t=tab(), k=SEL.kind, o=SEL.obj;
@@ -4454,6 +4582,22 @@ function selDelete(){
 function selMoveEv(e){
   if(!selDrag||!SEL) return;
   const p=worldPt(e), o=SEL.obj, s0=selDrag.snap, b=selDrag.b0;
+  if(selDrag.mode==='rotate'){
+    const cx=b.x+b.w/2, cy=b.y+b.h/2;
+    const a0=Math.atan2(selDrag.p0[1]-cy, selDrag.p0[0]-cx);
+    const a1=Math.atan2(p[1]-cy, p[0]-cx);
+    let deg=(s0.rot||0)+(a1-a0)*180/Math.PI;
+    if(e.shiftKey){ deg=Math.round(deg/15)*15; }
+    else { const n=Math.round(deg/90)*90; if(Math.abs(deg-n)<4) deg=n; }
+    if(SEL.kind==='stroke'){
+      const r=deg*Math.PI/180, c=Math.cos(r), sn=Math.sin(r);
+      o.pts=s0.pts.map(q=>[cx+(q[0]-cx)*c-(q[1]-cy)*sn, cy+(q[0]-cx)*sn+(q[1]-cy)*c, q[2]]);
+    } else {
+      o.rot=Math.round(deg*10)/10;
+      selSyncDom();
+    }
+    redraw(); selBarSync(); selPlaceBar(); return;
+  }
   if(selDrag.mode==='move'){
     const dx=p[0]-selDrag.p0[0], dy=p[1]-selDrag.p0[1];
     if(SEL.kind==='stroke'){ o.pts=s0.pts.map(q=>[q[0]+dx,q[1]+dy,q[2]]); }
@@ -4487,9 +4631,11 @@ viewport.addEventListener('pointerdown', e=>{
   if(e.target.closest && e.target.closest('#selBar')) return;
   if(e.button!=null && e.button!==0) return;
   const p=worldPt(e);
-  let idx = SEL? selHandleAt(p[0],p[1]) : -1;
+  const rotHit = SEL? selRotAt(p[0],p[1]) : false;
+  let idx = (!rotHit && SEL)? selHandleAt(p[0],p[1]) : -1;
   let hit = null;
-  if(idx<0){
+  if(rotHit) hit=SEL;
+  else if(idx<0){
     const b=SEL? selBoxOf():null;
     if(b && selInBox(b,p[0],p[1])) hit=SEL; else hit=selPick(p[0],p[1]);
   } else hit=SEL;
@@ -4497,11 +4643,11 @@ viewport.addEventListener('pointerdown', e=>{
   if(!SEL || SEL.obj!==hit.obj) selSelect(hit);
   e.stopPropagation(); e.preventDefault();
   const b0=selBoxOf(), o=SEL.obj;
-  const snap = SEL.kind==='stroke'? {pts:(o.pts||[]).map(q=>q.slice()), s:o.s||4}
-    : SEL.kind==='text'? {x:o.x,y:o.y,fs:o.fs||24,w:o.w||0}
-    : SEL.kind==='icon'? {x:o.x,y:o.y,s:o.s}
-    : {x:o.x,y:o.y,w:o.w};
-  selDrag={mode: idx>=0? 'scale':'move', idx, p0:p, b0, snap};
+  const snap = SEL.kind==='stroke'? {pts:(o.pts||[]).map(q=>q.slice()), s:o.s||4, rot:0}
+    : SEL.kind==='text'? {x:o.x,y:o.y,fs:o.fs||24,w:o.w||0,rot:o.rot||0}
+    : SEL.kind==='icon'? {x:o.x,y:o.y,s:o.s,rot:o.rot||0}
+    : {x:o.x,y:o.y,w:o.w,rot:o.rot||0};
+  selDrag={mode: rotHit? 'rotate' : (idx>=0? 'scale':'move'), idx, p0:p, b0, snap};
   document.addEventListener('pointermove', selMoveEv);
   document.addEventListener('pointerup', selMoveUp, {once:true});
   document.addEventListener('pointercancel', selMoveUp, {once:true});

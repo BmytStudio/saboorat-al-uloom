@@ -41,7 +41,7 @@ const ok = (n, c, g) => { if (!c) fails++; console.log((c ? 'PASS ' : 'FAIL ') +
   await ev(`window.__P=(x,y)=>{const r=document.querySelector('#viewport').getBoundingClientRect(),v=tab().view;return {x:r.left+v.x+x*v.z,y:r.top+v.y+y*v.z}};`);
 
   const bar = await ev(`(()=>{const b=document.querySelector('[data-tool="sel"]');return {has:!!b, tools:document.querySelectorAll('.rail .tool').length, tip:b?b.title:''}})()`);
-  ok('زر رأس المؤشر موجود في الشريط', bar.has && bar.tools === 14, bar);
+  ok('زر رأس المؤشر موجود في الشريط', bar.has && bar.tools === 15, bar);
 
   // ارسم خطاً بالقلم
   await drag(250, 120, 400, 200, 12);
@@ -120,6 +120,7 @@ const ok = (n, c, g) => { if (!c) fails++; console.log((c ? 'PASS ' : 'FAIL ') +
   // النقر على فراغ يلغي التحديد
   await clickW(-420, 200);
   ok('النقر على الفراغ يلغي التحديد', (await ev('SEL')) === null, await ev('SEL'));
+
 
   ok('صفر أخطاء JS', logs.length === 0, logs);
   console.log(fails ? 'RESULT FAIL' : 'RESULT ALL PASS');
