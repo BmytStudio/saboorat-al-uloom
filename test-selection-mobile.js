@@ -1,0 +1,53 @@
+// فحص أداة التحديد على الجوال: ظهور الشريط داخل الشاشة وعدم تغطيته للمقابض
+const { spawn } = require('child_process');
+const http = require('http');
+const WebSocket = require('ws');
+const fs = require('fs');
+const url = process.argv[2];
+const prefix = process.argv[3] || 'selm';
+const W = 390, H = 844;
+const CHROME = process.env.HOME + '/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome';
+const PORT = 9300 + Math.floor(Math.random() * 600);
+const chrome = spawn(CHROME, ['--headless=new', '--no-sandbox', '--disable-gpu', `--remote-debugging-port=${PORT}`, `--user-data-dir=/tmp/cdpm-${Date.now()}`, `--window-size=${W},${H}`, 'about:blank'], { stdio: 'ignore' });
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const getJSON = p => new Promise((res, rej) => { http.get({ host: '127.0.0.1', port: PORT, path: p }, r => { let d = ''; r.on('data', c => d += c); r.on('end', () => res(JSON.parse(d))); }).on('error', rej); });
+let fails = 0;
+const ok = (n, c, g) => { if (!c) fails++; console.log((c ? 'PASS ' : 'FAIL ') + n + ' :: ' + JSON.stringify(g)); };
+(async () => {
+  let tabs; for (let i = 0; i < 80; i++) { try { tabs = await getJSON('/json/list'); if (tabs.length) break; } catch (_) { } await sleep(250); }
+  const ws = new WebSocket(tabs[0].webSocketDebuggerUrl, { perMessageDeflate: false, maxPayload: 2e8 });
+  let id = 0; const pending = new Map(); const logs = [];
+  ws.on('message', m => { const s = JSON.parse(m); if (s.id && pending.has(s.id)) { pending.get(s.id)(s); pending.delete(s.id); }
+    if (s.method === 'Runtime.exceptionThrown') logs.push('EXC ' + (s.params.exceptionDetails.exception?.description || '').split('\n')[0]); });
+  const send = (me, pa = {}) => new Promise(r => { const i = ++id; pending.set(i, r); ws.send(JSON.stringify({ id: i, method: me, params: pa })); });
+  const ev = async x => (await send('Runtime.evaluate', { expression: x, returnByValue: true, awaitPromise: true })).result?.result?.value;
+  const shot = async n => { const s = await send('Page.captureScreenshot', { format: 'png' }); fs.writeFileSync(`${prefix}-${n}.png`, Buffer.from(s.result.data, 'base64')); };
+  const P = async (x, y) => JSON.parse(await ev(`(()=>{const r=document.querySelector('#viewport').getBoundingClientRect(),v=tab().view;return JSON.stringify({x:r.left+v.x+${x}*v.z,y:r.top+v.y+${y}*v.z})})()`));
+  const drag = async (x1, y1, x2, y2, n = 8) => { const a = await P(x1, y1), b = await P(x2, y2);
+    await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: a.x, y: a.y }] });
+    for (let i = 1; i <= n; i++) await send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: a.x + (b.x - a.x) * i / n, y: a.y + (b.y - a.y) * i / n }] });
+    await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await sleep(200); };
+  await new Promise(r => ws.on('open', r));
+  await send('Page.enable'); await send('Runtime.enable');
+  await send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 2, mobile: true });
+  await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+  await send('Page.navigate', { url }); await sleep(6000);
+  await drag(40, 30, 150, 110, 10);
+  await ev(`document.querySelector('[data-tool="sel"]').click()`); await sleep(300);
+  await drag(50, 40, 52, 42, 2);
+  const s1 = await ev(`(()=>{const b=selBoxOf();const p=document.querySelector('#selBar');const r=p.getBoundingClientRect();const vp=document.querySelector('#viewport').getBoundingClientRect();
+    const v=tab().view; const bx0=vp.left+v.x+b.x*v.z, by0=vp.top+v.y+b.y*v.z, bw=b.w*v.z, bh=b.h*v.z;
+    const inter=!(r.right<bx0||r.left>bx0+bw||r.bottom<by0||r.top>by0+bh);
+    return {kind:SEL&&SEL.kind, hidden:p.hidden, bar:[r.left|0,r.top|0,r.width|0,r.height|0], inside: r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight, covers:inter, box:[bx0|0,by0|0,bw|0,bh|0]}})()`);
+  ok('الجوال: النقر بالمُس يحدد الكائن', s1.kind === 'stroke' && s1.hidden === false, s1);
+  ok('الجوال: الشريط داخل الشاشة', s1.inside === true, s1.bar);
+  ok('الجوال: الشريط لا يغطي الكائن', s1.covers === false, s1);
+  await shot('1-mobile');
+  const bb = JSON.parse(await ev(`(()=>{const b=selBoxOf();return JSON.stringify({x:b.x+b.w,y:b.y+b.h,w:b.w})})()`));
+  await drag(bb.x, bb.y, bb.x + 40, bb.y + 30, 6);
+  const w2 = await ev(`Math.round(selBoxOf().w)`);
+  ok('الجوال: مقبض التكبير يعمل باللمس', w2 > Math.round(bb.w) + 8, { before: Math.round(bb.w), after: w2 });
+  ok('صفر أخطاء JS', logs.length === 0, logs);
+  console.log(fails ? 'RESULT FAIL' : 'RESULT ALL PASS');
+  ws.close(); chrome.kill();
+})().catch(e => { console.log('ERR ' + e.message); try { chrome.kill(); } catch (_) { } process.exit(1); });
