@@ -412,8 +412,15 @@ body.focus #viewport{border-radius:0;box-shadow:none}
   .brand div{display:none}
   .brand{padding-inline-end:0}
   .hbtn{padding:7px 10px;font-size:12px;flex:none}
+  /* الجوال: شريط الصفحات أولاً وملتصق بالحافة ⇒ لا يغيب بالتمرير الأفقي */
+  .pager{order:-1;position:sticky;inset-inline-start:-8px;margin-inline-start:-8px;z-index:3;flex:none;padding:2px 5px;border-start-start-radius:0;border-end-start-radius:0;
+    box-shadow:0 3px 10px rgba(31,39,51,.12)}
   .pager span{font-size:11px}
-  .pager .pgbox input{width:34px;height:22px;font-size:11px}
+  .pager button{width:34px;height:34px}
+  .pager .pgbox{gap:2px}
+  .pager .pgbox input{width:38px;height:30px;font-size:13px;border-radius:8px}
+  .pager .pgbox .pgsep,.pager .pgbox #pageLbl{font-size:12px}
+  .brand{padding-inline-end:2px}
   #tabs{top:58px;right:8px;left:auto;max-width:calc(100% - 16px);height:34px}
   .tab{padding:6px 9px;font-size:11.5px}
   #stage{inset:100px 8px 190px}
@@ -529,9 +536,9 @@ body.focus #viewport{border-radius:0;box-shadow:none}
   </button>
 
   <div class="pager">
-    <button id="prev" title="السابق"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <button id="prev" title="السابق"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
     <span class="pgbox"><input id="pageIn" type="text" inputmode="numeric" maxlength="4" autocomplete="off" spellcheck="false" title="رقم الصفحة — اكتبه واضغط Enter" aria-label="رقم الصفحة"><b class="pgsep">/</b><span id="pageLbl">—</span></span>
-    <button id="next" title="التالي"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
+    <button id="next" title="التالي"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg></button>
   </div>
 
   <div class="zoomctl">
