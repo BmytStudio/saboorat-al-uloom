@@ -94,6 +94,50 @@ header{
 .tool.active{background:var(--accent-soft);color:var(--accent);box-shadow:inset 0 0 0 1px rgba(14,124,134,.25)}
 .tool .tip{display:none} /* التلميح عبر title الأصلي — يمنع فيض أفقي في الشريط */
 .sep{grid-column:1/-1;height:1px;background:var(--line);margin:3px 2px}
+/* مجموعات لوحة الأدوات: رسم / إدراج */
+.rgrp{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,1fr);gap:5px;min-width:0}
+.rgrpB{display:contents}
+.rgrpH{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;height:24px;
+  padding:0 9px;border:0;border-radius:9px;background:#F4F2EC;color:#5A6672;font-family:inherit;font-weight:600;font-size:11.5px;
+  cursor:pointer;transition:background 160ms}
+.rgrpH:hover{background:#EDEAE1}
+.rgrpH .chev{width:13px;height:13px;transition:transform 180ms}
+.rgrp.min .rgrpB{display:none}
+.rgrp.min .rgrpH{background:#EFEDE6}
+.rgrp.min .rgrpH .chev{transform:rotate(90deg)}
+@media (max-width:860px){ .rgrp{display:contents} .rgrpH{display:none} }
+/* بطاقة (i) — عن السبورة والاستوديو */
+#aboutBtn{position:fixed;left:14px;top:calc(var(--stageTop, 100px) + 6px);z-index:44;width:32px;height:32px;border-radius:50%;
+  display:grid;place-items:center;background:rgba(255,255,255,.92);border:1px solid rgba(31,39,51,.12);
+  box-shadow:0 6px 16px rgba(31,39,51,.12);backdrop-filter:blur(8px);color:#4A5663;cursor:pointer;
+  font:700 14px/1 Georgia,serif;transition:opacity 200ms,transform 200ms}
+#aboutBtn:hover{transform:translateY(-1px);color:var(--accent);border-color:rgba(14,124,134,.35)}
+#aboutCard{position:fixed;left:54px;top:calc(var(--stageTop, 100px) + 4px);z-index:96;width:min(438px,calc(100vw - 68px));
+  max-height:calc(100vh - 150px);overflow:auto;background:#FFFDF8;border:1px solid #E7E2D6;border-radius:18px;
+  box-shadow:0 22px 54px rgba(20,30,40,.22);padding:16px 18px 14px;direction:rtl;text-align:right;color:#26313C}
+#aboutCard[hidden]{display:none}
+.ac-x{position:absolute;inset-inline-end:12px;top:12px;width:26px;height:26px;border-radius:9px;border:1px solid #E7E2D6;
+  background:#fff;color:#6A7480;cursor:pointer;font-size:13px;line-height:1}
+.ac-title{font-size:19px;font-weight:800;letter-spacing:-.2px}
+.ac-sub{font-size:12.5px;color:#7C8794;margin-top:2px}
+.ac-p{font-size:13.5px;line-height:1.85;color:#3B4753;margin:10px 0 0}
+.ac-feats{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;margin:12px 0 0;padding:0}
+.ac-feats li{font-size:12.5px;color:#3B4753;display:flex;gap:6px;align-items:flex-start;line-height:1.55}
+.ac-feats li b{color:var(--accent);font-weight:700}
+.ac-studio{display:flex;align-items:center;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid #EDE7DA;flex-wrap:wrap}
+.ac-logo{width:38px;height:38px;border-radius:11px;box-shadow:0 4px 12px rgba(30,20,80,.18)}
+.ac-studio-txt{display:flex;flex-direction:column;line-height:1.35;min-width:0;flex:1}
+.ac-studio-txt b{font-size:13.5px;color:#1B2340}
+.ac-studio-txt span{font-size:11.5px;color:#7C8794}
+.ac-link{margin-inline-start:auto;font-size:12.5px;font-weight:700;color:#fff;background:var(--accent);text-decoration:none;
+  padding:8px 12px;border-radius:11px;white-space:nowrap;box-shadow:0 6px 16px rgba(14,124,134,.28)}
+.ac-link:hover{filter:brightness(1.06)}
+@media (max-width:860px){
+  #aboutBtn{left:8px;top:calc(var(--stageTop, 100px) + 6px);width:30px;height:30px}
+  #aboutCard{left:8px;top:calc(var(--stageTop, 100px) + 42px);width:calc(100vw - 16px);max-height:60vh}
+  .ac-feats{grid-template-columns:1fr}
+}
+body.focus #aboutBtn,body.focus #aboutCard{opacity:0;pointer-events:none}
 
 /* palette */
 .palette{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;justify-items:center;padding-top:8px;border-top:1px solid var(--line);margin-top:2px;
@@ -720,29 +764,40 @@ body.selmode #inkCanvas{cursor:default}
 <div class="rail">
   <button class="ptgl railTgl" id="tgRail" title="طيّ لوحة الأدوات" aria-expanded="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
   <div class="railTools">
-  <button class="tool active" data-tool="pen" title="قلم صلب"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z"/></svg><span class="tip">قلم صلب</span></button>
-  <button class="tool" data-tool="brush" title="قلم فرشاة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3l7 7-6.5 6.5a4 4 0 0 1-2.8 1.2H8l-3 3-1-1 3-3v-3.7a4 4 0 0 1 1.2-2.8z"/></svg><span class="tip">قلم فرشاة</span></button>
-  <button class="tool" data-tool="hi" title="هايلايتر"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h7"/><path d="M14 4l6 6-7 7H8l-2-2z"/><path d="M14 4l6 6"/></svg><span class="tip">هايلايتر</span></button>
-  <button class="tool" data-tool="erase" title="ممحاة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 20h12"/><path d="M15.5 3.5l5 5a1.4 1.4 0 0 1 0 2l-8.5 8.5H7l-3.5-3.5a1.4 1.4 0 0 1 0-2L13.5 3.5a1.4 1.4 0 0 1 2 0z"/></svg><span class="tip">ممحاة</span></button>
-  <div class="sep"></div>
-  <button class="tool" id="fillBtn" title="تعبئة لونية للأشكال الجديدة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.6 11.2l6.6-6.6 6.6 6.6-6.6 6.6z"/><path d="M19.6 14.6c1.2 1.8 1.2 3.3 0 3.9-1.2-.6-1.2-2.1 0-3.9z"/></svg><span class="tip">تعبئة لونية: الأشكال الجديدة تُملأ بنفس اللون</span></button>
-  <button class="tool" data-tool="sel" title="مؤشر التحديد"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.2l12.2 8.3-5.4 1.1-2.3 5.2z"/><path d="M13.2 13.6l4.3 4.6"/></svg><span class="tip">مؤشر التحديد: انقر أي كائن لتحريكه أو تكبيره أو تلوينه</span></button>
-  <button class="tool" data-tool="shape" title="أشكال"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="9" width="9" height="9" rx="1.6"/><path d="M14 7l7 7M21 7l-7 7"/></svg><span class="tip">أشكال: خط · سهم · مستطيل · دائرة</span></button>
-  <button class="tool" data-tool="ruler" title="مسطرة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/></svg><span class="tip">مسطرة أفقية/رأسية</span></button>
-  <button class="tool" data-tool="laser" title="مؤشر ليزر"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span class="tip">مؤشر ليزر</span></button>
-  <button class="tool" data-tool="spot" title="دائرة ضوء"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6"/><path d="M15.5 15.5L21 21"/></svg><span class="tip">دائرة ضوء (ستارة)</span></button>
-  <button class="tool" data-tool="map" title="خريطة مفاهيم"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="5" rx="1.4"/><rect x="2.5" y="16" width="6" height="5" rx="1.4"/><rect x="15.5" y="16" width="6" height="5" rx="1.4"/><path d="M12 8v4M12 12H5.5v4M12 12h6.5v4"/></svg><span class="tip">خريطة مفاهيم</span></button>
-  <button class="tool" data-tool="zone" title="بطاقات: منطقة إجابة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2" stroke-dasharray="4 3"/><path d="M8 12h8M12 9v6"/></svg><span class="tip">بطاقات التسمية: ارسم منطقة</span></button>
+  <div class="rgrp" data-grp="draw">
+  <button class="rgrpH" type="button" aria-expanded="true" aria-controls="grpdraw" title="طيّ أو فتح مجموعة رسم"><span>رسم</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+  <div class="rgrpB" id="grpdraw">
+    <button class="tool active" data-tool="pen" title="قلم صلب"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z"/></svg><span class="tip">قلم صلب</span></button>
+    <button class="tool" data-tool="brush" title="قلم فرشاة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3l7 7-6.5 6.5a4 4 0 0 1-2.8 1.2H8l-3 3-1-1 3-3v-3.7a4 4 0 0 1 1.2-2.8z"/></svg><span class="tip">قلم فرشاة</span></button>
+    <button class="tool" data-tool="hi" title="هايلايتر"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h7"/><path d="M14 4l6 6-7 7H8l-2-2z"/><path d="M14 4l6 6"/></svg><span class="tip">هايلايتر</span></button>
+    <button class="tool" data-tool="erase" title="ممحاة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 20h12"/><path d="M15.5 3.5l5 5a1.4 1.4 0 0 1 0 2l-8.5 8.5H7l-3.5-3.5a1.4 1.4 0 0 1 0-2L13.5 3.5a1.4 1.4 0 0 1 2 0z"/></svg><span class="tip">ممحاة</span></button>
+    <div class="sep"></div>
+    <button class="tool" id="fillBtn" title="تعبئة لونية للأشكال الجديدة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.6 11.2l6.6-6.6 6.6 6.6-6.6 6.6z"/><path d="M19.6 14.6c1.2 1.8 1.2 3.3 0 3.9-1.2-.6-1.2-2.1 0-3.9z"/></svg><span class="tip">تعبئة لونية: الأشكال الجديدة تُملأ بنفس اللون</span></button>
+    <button class="tool" data-tool="sel" title="مؤشر التحديد"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.2l12.2 8.3-5.4 1.1-2.3 5.2z"/><path d="M13.2 13.6l4.3 4.6"/></svg><span class="tip">مؤشر التحديد: انقر أي كائن لتحريكه أو تكبيره أو تلوينه</span></button>
+    <button class="tool" data-tool="shape" title="أشكال"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="9" width="9" height="9" rx="1.6"/><path d="M14 7l7 7M21 7l-7 7"/></svg><span class="tip">أشكال: خط · سهم · مستطيل · دائرة</span></button>
+    <button class="tool" data-tool="ruler" title="مسطرة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/></svg><span class="tip">مسطرة أفقية/رأسية</span></button>
+    <button class="tool" data-tool="laser" title="مؤشر ليزر"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span class="tip">مؤشر ليزر</span></button>
+    <button class="tool" data-tool="spot" title="دائرة ضوء"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6"/><path d="M15.5 15.5L21 21"/></svg><span class="tip">دائرة ضوء (ستارة)</span></button>
+  </div>
+  </div>
+  <div class="rgrp" data-grp="insert">
+  <button class="rgrpH" type="button" aria-expanded="true" aria-controls="grpinsert" title="طيّ أو فتح مجموعة إدراج"><span>إدراج</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+  <div class="rgrpB" id="grpinsert">
+    <button class="tool" data-tool="map" title="خريطة مفاهيم"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="5" rx="1.4"/><rect x="2.5" y="16" width="6" height="5" rx="1.4"/><rect x="15.5" y="16" width="6" height="5" rx="1.4"/><path d="M12 8v4M12 12H5.5v4M12 12h6.5v4"/></svg><span class="tip">خريطة مفاهيم</span></button>
+    <button class="tool" data-tool="zone" title="بطاقات: منطقة إجابة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2" stroke-dasharray="4 3"/><path d="M8 12h8M12 9v6"/></svg><span class="tip">بطاقات التسمية: ارسم منطقة</span></button>
+    <div class="sep"></div>
+    <button class="tool" id="hwCard" title="كتابة نص (T)"><span style="font-family:Georgia,serif;font-weight:700;font-size:19px;line-height:1">T</span><span class="tip">كتابة نص — مع تكبير وتصغير الخط</span></button>
+    <button class="tool" id="iconsCard" title="أيقونات المنهج"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.2"/><ellipse cx="12" cy="12" rx="9" ry="4"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(120 12 12)"/></svg><span class="tip">أيقونات المنهج</span></button>
+    <button class="tool" id="imgCard" title="إدراج صورة (لصق أو ملف)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l4.5-4.5 3.5 3.5 3-3L20 17"/></svg><span class="tip">إدراج صورة: لصق أو ملف</span></button>
+    <button class="tool" id="calcCard" title="الحاسبة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h3M13 12h3M8 16h3M13 16h3"/></svg><span class="tip">الحاسبة</span></button>
+  </div>
+  </div>
   <div class="sep"></div>
   <button class="tool" data-tool="hand" title="يد: تحريك مساحة العمل"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12V5.5a1.6 1.6 0 0 1 3.2 0V11"/><path d="M11.2 11V4.6a1.6 1.6 0 0 1 3.2 0V11"/><path d="M14.4 11V6.2a1.6 1.6 0 0 1 3.2 0V14c0 3.4-2.4 6-5.8 6h-1.2c-1.7 0-2.9-.8-3.8-2.2L5 13.2a1.6 1.6 0 0 1 2.4-2.1L8 11.6"/></svg><span class="tip">يد: تحريك مساحة العمل</span></button>
-  <button class="tool" id="hwCard" title="كتابة نص (T)"><span style="font-family:Georgia,serif;font-weight:700;font-size:19px;line-height:1">T</span><span class="tip">كتابة نص — مع تكبير وتصغير الخط</span></button>
-  <button class="tool" id="iconsCard" title="أيقونات المنهج"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.2"/><ellipse cx="12" cy="12" rx="9" ry="4"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(120 12 12)"/></svg><span class="tip">أيقونات المنهج</span></button>
-  <button class="tool" id="imgCard" title="إدراج صورة (لصق أو ملف)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l4.5-4.5 3.5 3.5 3-3L20 17"/></svg><span class="tip">إدراج صورة: لصق أو ملف</span></button>
-  <button class="tool" id="calcCard" title="الحاسبة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h3M13 12h3M8 16h3M13 16h3"/></svg><span class="tip">الحاسبة</span></button>
-  <div class="sep"></div>
   <button class="tool" id="undoBtn" title="تراجع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h9a7 7 0 0 1 0 14h-3"/></svg><span class="tip">تراجع</span></button>
   <button class="tool" id="clearBtn" title="مسح الصفحة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13"/></svg><span class="tip">مسح الصفحة</span></button>
   <button class="tool" id="layersBtn" title="الطبقات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg><span class="tip">الطبقات</span></button>
+
   </div>
   <div class="palette" id="palette">
     <button id="wheelBtn" title="عجلة الألوان"><span id="wheelDot"></span></button>
@@ -756,6 +811,28 @@ body.selmode #inkCanvas{cursor:default}
   </div>
 </div>
 
+<button id="aboutBtn" type="button" title="عن السبورة والاستوديو" aria-haspopup="dialog" aria-expanded="false" aria-controls="aboutCard"><span aria-hidden="true">i</span></button>
+<div id="aboutCard" role="dialog" aria-modal="false" aria-label="عن سبورة العلوم والاستوديو" hidden>
+  <button class="ac-x" id="aboutX" type="button" aria-label="إغلاق">✕</button>
+  <div class="ac-title">سبورة العلوم</div>
+  <div class="ac-sub">سبورة صفّية رقمية — ملف واحد، بلا إنترنت وبلا تثبيت</div>
+  <p class="ac-p">أفتح كتاب الوزارة فوق السبورة، أكتب وأُلوّن وأُبرز فوق صفحاته، ألصق صوره، أبني خرائط مفاهيم متعددة المستويات، وأُدير الفصل بالنقاط والمجموعات والمؤقّت. كل درس يُحفظ في المتصفّح ويُصدَّر صورةً أو PDF بكامل عناصره — ثم يُفتح في أي جهاز دون اتصال.</p>
+  <ul class="ac-feats">
+      <li><b>✓</b><span>كتابك فوق السبورة — فتح PDF وتقليب الصفحات</span></li>
+      <li><b>✓</b><span>قلم وفرشاة وهايلايتر وأشكال ومسطرة</span></li>
+      <li><b>✓</b><span>خرائط مفاهيم بأربعة تخطيطات تلقائية</span></li>
+      <li><b>✓</b><span>فصول ونقاط ومجموعات ومؤقّت وعدّاد صوت</span></li>
+      <li><b>✓</b><span>لصق صور الكتاب مباشرةً (Ctrl+V)</span></li>
+      <li><b>✓</b><span>تصدير الدرس صورةً أو PDF بكامل عناصره</span></li>
+      <li><b>✓</b><span>تبويبات متعددة ومكتبة دروس محفوظة</span></li>
+      <li><b>✓</b><span>ملف واحد يعمل بلا إنترنت وبلا تثبيت</span></li>
+  </ul>
+  <div class="ac-studio">
+    <img class="ac-logo" src="data:image/png;base64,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" alt="شعار MyT Studio" width="38" height="38">
+    <div class="ac-studio-txt"><b>MyT Studio</b><span>استوديو برمجي مستقل — حلول عربية أصيلة</span></div>
+    <a class="ac-link" id="aboutStudioLink" href="https://myt-studio.github.io/mytstudio/" target="_blank" rel="noopener">زيارة الاستوديو ↗</a>
+  </div>
+</div>
 <div id="tabs">
   <div id="tabList"></div>
   <button id="tabAdd" title="تبويب جديد">+</button>
@@ -1572,17 +1649,6 @@ function drawShape(ctx,st){
       ctx.stroke();
     }
   }
-  ctx.restore();
-}
-function drawNodeLink(ctx,l){
-  const A=tab().nodes.find(n=>n.id===l.a), B=tab().nodes.find(n=>n.id===l.b);
-  if(!A||!B) return;
-  const ax=A.x+A.w/2, ay=A.y+A.h/2, bx=B.x+B.w/2, by=B.y+B.h/2;
-  ctx.save(); ctx.globalAlpha=.9; ctx.strokeStyle=l.c||'#8AA3A8'; ctx.lineWidth=2.4;
-  ctx.beginPath(); ctx.moveTo(ax,ay); ctx.lineTo(bx,by); ctx.stroke();
-  const ang=Math.atan2(by-ay,bx-ax), L=11;
-  ctx.beginPath(); ctx.moveTo(bx,by); ctx.lineTo(bx-L*Math.cos(ang-.4), by-L*Math.sin(ang-.4));
-  ctx.moveTo(bx,by); ctx.lineTo(bx-L*Math.cos(ang+.4), by-L*Math.sin(ang+.4)); ctx.stroke();
   ctx.restore();
 }
 const tmpC=document.createElement('canvas');
@@ -3470,7 +3536,7 @@ document.addEventListener('pointerdown', e=>{
 
 /* ---------- keyboard ---------- */
 window.addEventListener('keydown', e=>{
-  if(e.target.matches('textarea,input')) return;
+  if(e.target && e.target.matches && e.target.matches('textarea,input')) return;
   if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='z'){ $('#undoBtn').click(); e.preventDefault(); return; }
   const map={'1':'pen','2':'brush','3':'hi','4':'erase'};
   if(map[e.key]){ setTool(map[e.key]); $$('.tool[data-tool]').forEach(b=>b.classList.toggle('active',b.dataset.tool===map[e.key])); }
@@ -4881,6 +4947,46 @@ function toggleToolPanel(k){
   if(b) b.addEventListener('click', function(ev){ ev.stopPropagation(); toggleToolPanel(pr[1]); });
 });
 applyPanelMin(panelMinState());
+
+/* مجموعات لوحة الأدوات: رسم / إدراج */
+(function(){
+  var KEY='sci-rail-groups';
+  var read=function(){ try{ return JSON.parse(localStorage.getItem(KEY))||{}; }catch(e){ return {}; } };
+  var save=function(st){ try{ localStorage.setItem(KEY,JSON.stringify(st)); }catch(e){} };
+  var state=function(){ return Object.assign({draw:false,insert:true},read()); };
+  var apply=function(st){
+    Array.prototype.forEach.call(document.querySelectorAll('.rgrp'),function(g){
+      var min=!!st[g.dataset.grp];
+      g.classList.toggle('min',min);
+      var h=g.querySelector('.rgrpH');
+      if(h) h.setAttribute('aria-expanded',String(!min));
+    });
+  };
+  Array.prototype.forEach.call(document.querySelectorAll('.rgrp'),function(g){
+    var h=g.querySelector('.rgrpH'); if(!h) return;
+    h.addEventListener('click',function(){
+      var st=state(); st[g.dataset.grp]=!st[g.dataset.grp]; save(st); apply(st);
+    });
+  });
+  apply(state());
+})();
+
+/* بطاقة (i): عن السبورة والاستوديو */
+(function(){
+  var b=document.getElementById('aboutBtn'), c=document.getElementById('aboutCard');
+  if(!b||!c) return;
+  var open=function(){ c.hidden=false; b.setAttribute('aria-expanded','true'); };
+  var close=function(){ c.hidden=true; b.setAttribute('aria-expanded','false'); };
+  b.addEventListener('click',function(e){ e.stopPropagation(); if(c.hidden) open(); else close(); });
+  c.addEventListener('click',function(e){ e.stopPropagation(); });
+  var x=document.getElementById('aboutX'); if(x) x.addEventListener('click',close);
+  document.addEventListener('pointerdown',function(e){
+    if(!c.hidden && !c.contains(e.target) && !b.contains(e.target)) close();
+  });
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape' && !c.hidden){ close(); }
+  });
+})();
 </script>
 </body>
 </html>
