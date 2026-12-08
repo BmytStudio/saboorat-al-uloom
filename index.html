@@ -264,11 +264,12 @@ body.focus #viewport{border-radius:0;box-shadow:none}
 #thumbsOv .thhead .thinfo{font-size:12px;color:#8A96A3;flex:1}
 #thumbsOv .thhead button{width:32px;height:32px;border:0;background:#F4F6F8;border-radius:10px;font-size:15px;cursor:pointer;color:#5A6472}
 #thumbsOv .thhead button:hover{background:#E9EEF2}
-#thGrid{--thar:.707;overflow:auto;padding:14px;display:grid;grid-template-columns:repeat(6,1fr);gap:10px;direction:rtl;align-content:start;overscroll-behavior:contain;background:#EFF3F6}
-.thCard{position:relative;display:block;padding:0;border:0;background:#fff;border-radius:9px;overflow:hidden;cursor:pointer;aspect-ratio:var(--thar);
-  box-shadow:inset 0 0 0 1px #D6DEE6,0 1px 2px rgba(31,39,51,.06);transition:transform 120ms,box-shadow 120ms}
+#thGrid{--thar:.707;overflow:auto;padding:16px;display:grid;grid-template-columns:repeat(6,1fr);grid-auto-rows:max-content;gap:16px;direction:rtl;align-content:start;overscroll-behavior:contain;background:#E6ECF2}
+.thCard{position:relative;display:block;padding:0;border:0;background:#fff;border-radius:10px;overflow:hidden;cursor:pointer;
+  box-shadow:inset 0 0 0 1px #C9D3DE,0 2px 6px rgba(31,39,51,.10);transition:transform 120ms,box-shadow 120ms}
+.thSheet{display:block;position:relative;width:100%;padding-top:calc(100% / var(--thar,.707))}   /* ارتفاع حقيقي من النسبة ⇒ لا تراكب صفوف */
 .thCard:hover{transform:translateY(-2px);box-shadow:inset 0 0 0 1px #C3CDD7,0 8px 18px rgba(31,39,51,.16)}
-.thCard img{width:100%;height:100%;object-fit:contain;display:block;background:#fff}
+.thCard img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;background:#fff}
 .thCard:not(.rdy) img{visibility:hidden}
 .thCard .thsk{position:absolute;inset:0;display:grid;place-items:center;color:#B9C2CC;font-size:12px}
 .thCard .thnum{position:absolute;inset-inline-start:5px;bottom:4px;padding:1px 5px;border-radius:6px;background:rgba(31,39,51,.74);color:#fff;font-size:10.5px;font-weight:700;direction:ltr}
@@ -282,7 +283,7 @@ body.focus #viewport{border-radius:0;box-shadow:none}
 @media (max-width:860px){
   #thumbsOv{padding:0}
   #thumbsOv .thwrap{width:100%;height:100%;border-radius:0}
-  #thGrid{grid-template-columns:repeat(3,1fr);gap:8px;padding:10px}
+  #thGrid{grid-template-columns:repeat(3,1fr);gap:10px;padding:10px}
   .thCard .thnum{font-size:10px}
 }
 #tabMenu button{padding:9px 14px;border-radius:9px;font-size:13px;text-align:right}
@@ -1316,7 +1317,7 @@ function openThumbs(){
     const b=document.createElement('button');
     b.className='thCard'+(i===t.page?' cur':'')+(ink.has(i)?' ink':'');
     b.dataset.p=i; b.title='صفحة '+(i+1);
-    b.innerHTML='<span class="thsk">…</span><img alt=""><span class="thnum">'+(i+1)+'</span><i class="thdot"></i>';
+    b.innerHTML='<span class="thSheet"><img alt=""></span><span class="thsk">…</span><span class="thnum">'+(i+1)+'</span><i class="thdot"></i>';
     b.onclick=()=>{ closeThumbs(); goPage(i); };
     grid.appendChild(b); t.thCards.set(i,b);
   }
